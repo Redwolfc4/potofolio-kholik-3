@@ -20,7 +20,7 @@ export default function LanguageSection({ dict }: { dict: LanguagesDict }) {
   };
 
   return (
-    <section className="py-20 w-full flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm border-y border-border/50 relative overflow-hidden">
+    <section className="py-20 w-full flex flex-col items-center justify-center bg-background/70 border-y border-border/50 relative overflow-hidden">
       {/* Removed floating orbs for performance – section is already complex with backdrop-blur cards */}
       <div className="container px-4 md:px-6 relative z-10">
         <m.div

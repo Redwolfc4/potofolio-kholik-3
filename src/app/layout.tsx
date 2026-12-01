@@ -3,7 +3,6 @@ import { Poppins } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { defaultLocale } from "@/lib/i18n";
 import PWARegister from "@/components/pwa-register";
-import QueryProvider from "@/components/providers/query-provider";
 import SmoothScrollProvider from "@/components/providers/smooth-scroll-provider";
 
 const poppins = Poppins({
@@ -62,11 +61,9 @@ export default async function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className={`${poppins.variable} antialiased`} suppressHydrationWarning>
-        <QueryProvider>
-          <SmoothScrollProvider />
-          <PWARegister />
-          {children}
-        </QueryProvider>
+        <SmoothScrollProvider />
+        <PWARegister />
+        {children}
       </body>
     </html>
   );

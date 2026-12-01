@@ -1,5 +1,3 @@
-"use client";
-
 import { Instagram, Linkedin, Mail } from "lucide-react";
 
 import { FooterDict } from "@/types/i18n";

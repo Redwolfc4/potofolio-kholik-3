@@ -99,7 +99,7 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
         >
           <m.div
             {...whenMotionEnabled(motionEnabled, { whileHover: { y: -5, scale: 1.02 } })}
-            className={`lp-exp relative backdrop-blur-xl border rounded-3xl p-6 2xl:p-8 ${transitionClass} group/card overflow-hidden ${isHovered ? "shadow-primary/10 bg-card border-primary/40 -translate-y-1 scale-[1.02]" : "bg-card/40 border-primary/20 shadow-2xl"}`}
+            className={`lp-exp relative border rounded-3xl p-6 2xl:p-8 ${transitionClass} group/card overflow-hidden ${isHovered ? "shadow-primary/10 bg-card border-primary/40 -translate-y-1 scale-[1.02]" : "bg-card/85 border-primary/20 shadow-xl"}`}
             onMouseEnter={() => {
               useLongPressStore.getState().setActive("experience", exp.id);
             }}

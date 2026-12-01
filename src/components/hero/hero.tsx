@@ -155,20 +155,8 @@ export default function Hero({ dict }: { dict: HeroDict }) {
   return (
     <section id="home" className="relative z-30 w-full py-24 lg:py-28">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <m.div
-          className="absolute -top-24 -left-20 h-80 w-80 rounded-full bg-primary/20 blur-3xl"
-          {...whenMotionEnabled(motionEnabled, {
-            animate: { y: [0, 20, 0] },
-            transition: { duration: 8, repeat: Infinity, ease: "easeInOut" },
-          })}
-        />
-        <m.div
-          className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
-          {...whenMotionEnabled(motionEnabled, {
-            animate: { y: [0, -25, 0] },
-            transition: { duration: 10, repeat: Infinity, ease: "easeInOut" },
-          })}
-        />
+        <div className="absolute -top-24 -left-20 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 md:grid-cols-[22.5rem_1fr]">
         <m.div

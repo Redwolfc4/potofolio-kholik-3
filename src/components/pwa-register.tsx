@@ -1,31 +1,25 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 export default function PWARegister() {
-  useQuery({
-    queryKey: ["pwa-registration"],
-    queryFn: async () => {
-      if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-        // Wait for page load
-        if (document.readyState === "complete") {
-          return registerSW();
-        } else {
-          return new Promise((resolve) => {
-            window.addEventListener(
-              "load",
-              () => {
-                resolve(registerSW());
-              },
-              { once: true }
-            );
-          });
-        }
-      }
-      return null;
-    },
-    staleTime: Infinity, // Only run once
-  });
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+      return;
+    }
+
+    const onLoad = () => {
+      void registerSW();
+    };
+
+    if (document.readyState === "complete") {
+      onLoad();
+      return;
+    }
+
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
 
   return null;
 }
@@ -40,6 +34,6 @@ async function registerSW() {
     return registration.scope;
   } catch (error) {
     console.error("PWA Service Worker registration failed:", error);
-    throw error;
+    return null;
   }
 }

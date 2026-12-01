@@ -9,7 +9,11 @@ type ImageWithFallbackProps = Omit<ImageProps, "src" | "alt"> & {
   fallbackSrc: string;
 };
 
-const UNOPTIMIZED_REMOTE_HOSTS = new Set(["media.licdn.com"]);
+const UNOPTIMIZED_REMOTE_HOSTS = new Set([
+  "media.licdn.com",
+  "cdn.jsdelivr.net",
+  "i.ibb.co.com",
+]);
 
 function isRemoteImage(src: string) {
   return src.startsWith("http://") || src.startsWith("https://");

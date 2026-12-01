@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,43 +8,21 @@ import { emailService } from "@/services/email.service";
 import { m, AnimatePresence } from "framer-motion";
 import { Send, CheckCircle, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useMutation } from "@tanstack/react-query";
 
 import { ContactDict } from "@/types/i18n";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
 
+type SubmitStatus = "idle" | "loading" | "success" | "error";
+
 export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: string }) {
   const motionEnabled = useMotionEnabled();
   const [countdown, setCountdown] = useState(3);
+  const [status, setStatus] = useState<SubmitStatus>("idle");
 
-  const contactMutation = useMutation({
-    mutationFn: (data: ContactFormData) => emailService.sendEmail(data, lang),
-    onSuccess: (response) => {
-      if (response.success) {
-        toast.success(dict.success.title, {
-          description: dict.success.message
-        });
-        reset();
-      } else {
-        const errorDetail = response.error || response.message;
-        toast.error(dict.toastErrors?.failedTitle || "Failed to send message", {
-          description: errorDetail ? `${dict.toastErrors?.serverSays || "Server says:"} ${errorDetail}` : dict.error
-        });
-        throw new Error(errorDetail || "Failed to send");
-      }
-    },
-    onError: (error) => {
-      console.error("Error sending email:", error);
-      toast.error(dict.toastErrors?.connectionTitle || "Connection Error", {
-        description: error instanceof Error ? error.message : dict.toastErrors?.connectionFallback || "Unable to reach the server. Please check your internet connection."
-      });
-    }
-  });
-
-  const status = contactMutation.isPending ? "loading" : 
-                 contactMutation.isSuccess ? "success" : 
-                 contactMutation.isError ? "error" : "idle";
+  const resetSubmission = useCallback(() => {
+    setStatus("idle");
+  }, []);
 
   const contactSchema = z.object({
     name: z
@@ -91,12 +69,12 @@ export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: s
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (contactMutation.isSuccess) {
+    if (status === "success") {
       setCountdown(3);
       timer = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {
-            contactMutation.reset();
+            resetSubmission();
             clearInterval(timer);
             return 3;
           }
@@ -105,10 +83,38 @@ export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: s
       }, 1000);
     }
     return () => clearInterval(timer);
-  }, [status, contactMutation]);
+  }, [status, resetSubmission]);
 
   const onSubmit = async (data: ContactFormData) => {
-    contactMutation.mutate(data);
+    setStatus("loading");
+    try {
+      const response = await emailService.sendEmail(data, lang);
+      if (response.success) {
+        toast.success(dict.success.title, {
+          description: dict.success.message,
+        });
+        reset();
+        setStatus("success");
+      } else {
+        const errorDetail = response.error || response.message;
+        toast.error(dict.toastErrors?.failedTitle || "Failed to send message", {
+          description: errorDetail
+            ? `${dict.toastErrors?.serverSays || "Server says:"} ${errorDetail}`
+            : dict.error,
+        });
+        setStatus("error");
+      }
+    } catch (error) {
+      console.error("Error sending email:", error);
+      toast.error(dict.toastErrors?.connectionTitle || "Connection Error", {
+        description:
+          error instanceof Error
+            ? error.message
+            : dict.toastErrors?.connectionFallback ||
+              "Unable to reach the server. Please check your internet connection.",
+      });
+      setStatus("error");
+    }
   };
 
   const handleEnterSubmit = async (
@@ -173,7 +179,7 @@ export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: s
                 </p>
               </div>
               <button
-                onClick={() => contactMutation.reset()}
+                onClick={resetSubmission}
                 className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
               >
                 {dict.success.button}

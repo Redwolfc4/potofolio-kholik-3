@@ -63,11 +63,9 @@ function buildCsp(): string {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // 1. Generate security context always
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = buildCsp();
 
-  // 2. Detect locale for header injection
+  // Detect locale for header injection
   let locale: Locale = defaultLocale;
   const segments = pathname.split("/");
   if (segments.length > 1 && locales.includes(segments[1] as Locale)) {
@@ -75,10 +73,9 @@ export function middleware(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("x-locale", locale);
 
-  // 3. Security Block: Explicitly prevent access to sensitive files
+  // Security Block: Explicitly prevent access to sensitive files
   // and redirect them to a path that will trigger our custom 404
   const sensitivePatterns = [/\.env/, /\.git/, /\.yml/, /\.config/];
   if (sensitivePatterns.some((pattern) => pattern.test(pathname))) {
@@ -91,14 +88,13 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
-  // 4. Determine response type (redirect root, or next for others)
+  // Determine response type (redirect root, or next for others)
   let response: NextResponse;
 
   if (pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = `/${defaultLocale}`;
     response = NextResponse.redirect(url, 308);
-    response.headers.set("x-nonce", nonce);
     response.headers.set("x-locale", defaultLocale);
   } else {
     // For other paths (already have locale or static files)

@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 export function useMotionEnabled() {
   const isMobile = useIsMobile();
   const prefersReducedMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const hasMounted = useHasMounted();
 
   return hasMounted && !isMobile && !prefersReducedMotion;
 }

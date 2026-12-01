@@ -1,12 +1,11 @@
-import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import MotionProvider from "@/components/motion-provider";
 import SiteHeader from "@/components/header/site-header";
 import SiteFooter from "@/components/footer/site-footer";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import FlyingBirds from "@/components/ui/flying-birds";
 import { Toaster } from "sonner";
 import { getDictionary, isValidLocale, locales, defaultLocale } from "@/lib/i18n";
 
@@ -84,7 +83,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       icon: [
         { url: "/favicon.ico", sizes: "any" },
       ],
-      apple: "/favicon.ico",
+      apple: "/imgPortofolio/pwa-icon192.ico",
     },
     manifest: "/manifest.json",
   };
@@ -105,7 +104,6 @@ export default async function RootLayout({
 
   const dict = await getDictionary(lang, "common");
   const baseUrl = "https://salahudinkholikprasetyono.netlify.app";
-  const nonce = (await headers()).get("x-nonce") || undefined;
 
   return (
     <ThemeProvider
@@ -114,12 +112,10 @@ export default async function RootLayout({
       enableSystem={false}
       disableTransitionOnChange
       enableColorScheme
-      nonce={nonce}
     >
           <MotionProvider>
             <script
               type="application/ld+json"
-              nonce={nonce}
               dangerouslySetInnerHTML={{
                 __html: JSON.stringify({
                   "@context": "https://schema.org",
@@ -136,6 +132,7 @@ export default async function RootLayout({
               }}
             />
             <SiteHeader lang={lang} dict={dict.header} />
+            <FlyingBirds />
             {children}
             <Toaster 
               position="bottom-right" 

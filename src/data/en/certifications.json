@@ -8,7 +8,7 @@
       "issuer": "Alibaba Cloud",
       "date": "Dec 2023",
       "credentialUrl": "https://www.linkedin.com/in/salahudin-kholik-prasetyono/details/certifications/",
-      "image": "https://media.licdn.com/dms/image/v2/D560BAQEZecjjDTVXJA/company-logo_200_200/company-logo_200_200/0/1723709190350/alibaba_cloud_computing_company_logo?e=2147483647&v=beta&t=1FHUaY5bUljA6wOuiToEuHKzWxmwekl3QODKi-JaQM4",
+      "image": "/imgPortofolio/brands/alibaba-cloud.webp",
       "description": "Demonstrated proficiency in developing cloud-native applications using Alibaba Cloud services. Serial Number: ACCD011910010002841."
     },
     {
@@ -17,7 +17,7 @@
       "issuer": "MikroTik",
       "date": "Jan 2024",
       "credentialUrl": "https://mikrotik.com/training/certificates/c283446c050f0974bc99",
-      "image": "https://media.licdn.com/dms/image/v2/D4D0BAQFHyCuFZWniRg/company-logo_200_200/company-logo_200_200/0/1716286182359/mikrotik_logo?e=2147483647&v=beta&t=IjsNIUCRV5qJF7fV69njQBUHmNDE7cwBSmXautPqxfI",
+      "image": "/imgPortofolio/brands/mikrotik.webp",
       "description": "Certified in MikroTik RouterOS configuration, network management, and troubleshooting. Credential ID: 2401NA3446."
     },
     {
@@ -26,7 +26,7 @@
       "issuer": "PT Winnicode Garuda Teknologi",
       "date": "2024",
       "credentialUrl": "https://winnicode.com/sertifikat/WINNI-MG-2024-6930CAEC",
-      "image": "https://media.licdn.com/dms/image/v2/D560BAQHBchDFb5AGrg/company-logo_200_200/company-logo_200_200/0/1728400424449/winnicodegarudateknologi_logo?e=2147483647&v=beta&t=DvI93tqUX1U-fhSCtFErpAhyKGeIf8JD-IpNEfsDYi4",
+      "image": "/imgPortofolio/brands/winnicode.webp",
       "description": "Completed a Kampus Merdeka internship program focusing on Fullstack Web Development."
     },
     {
@@ -35,7 +35,7 @@
       "issuer": "Codepolitan",
       "date": "Apr 2024",
       "credentialUrl": "https://www.codepolitan.com/c/D7AVNXH/",
-      "image": "https://media.licdn.com/dms/image/v2/C510BAQE7k2gASfZNbA/company-logo_100_100/company-logo_100_100/0/1631343789870?e=2147483647&v=beta&t=qm1pGgEovTJ11qU30EmGLzxXjRVSp_bgOQPunwRu0cU",
+      "image": "/imgPortofolio/brands/codepolitan.webp",
       "description": "Learned RESTful API architecture and implementation using Express.js framework."
     },
     {
@@ -44,7 +44,7 @@
       "issuer": "Codepolitan",
       "date": "Jan 2024",
       "credentialUrl": "https://www.codepolitan.com/c/7POCYLF/",
-      "image": "https://media.licdn.com/dms/image/v2/C510BAQE7k2gASfZNbA/company-logo_100_100/company-logo_100_100/0/1631343789870?e=2147483647&v=beta&t=qm1pGgEovTJ11qU30EmGLzxXjRVSp_bgOQPunwRu0cU",
+      "image": "/imgPortofolio/brands/codepolitan.webp",
       "description": "Mastered asynchronous JavaScript concepts including Promises, async/await, and callback patterns."
     },
     {
@@ -53,7 +53,7 @@
       "issuer": "Microsoft Learn",
       "date": "2024",
       "credentialUrl": "https://learn.microsoft.com/api/achievements/share/en-gb/RinnimeCrack-6114/9RFDW8RU",
-      "image": "https://media.licdn.com/dms/image/v2/D560BAQH32RJQCl3dDQ/company-logo_100_100/B56ZYQ0mrGGoAU-/0/1744038948046/microsoft_logo?e=2147483647&v=beta&t=rr_7_bFRKp6umQxIHErPOZHtR8dMPIYeTjlKFdotJBY",
+      "image": "/imgPortofolio/brands/microsoft.webp",
       "description": "Completed Microsoft Learn module on data visualization and business intelligence using Power BI."
     },
     {
@@ -62,7 +62,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/certificates/EYX4KK286PDL",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned Dart programming fundamentals including variables, control flow, collections, OOP, and functional programming."
     },
     {
@@ -71,7 +71,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned fundamental front-end web development concepts including DOM manipulation, Web Components, and modern JavaScript."
     },
     {
@@ -80,7 +80,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Built interactive front-end web applications using HTML, CSS, and JavaScript."
     },
     {
@@ -89,7 +89,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned the fundamentals of web programming including HTML and CSS."
     },
     {
@@ -98,7 +98,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Mastered JavaScript fundamentals including data types, functions, OOP, modules, error handling, and asynchronous patterns."
     },
     {
@@ -107,7 +107,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned Git version control fundamentals and GitHub collaboration workflows."
     },
     {
@@ -116,7 +116,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned the fundamentals of programming logic including algorithms, flowcharts, and pseudocode."
     },
     {
@@ -125,7 +125,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned AI fundamentals including machine learning concepts, neural networks, and practical AI applications."
     },
     {
@@ -134,7 +134,7 @@
       "issuer": "Dicoding Indonesia",
       "date": "2025",
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
-      "image": "https://media.licdn.com/dms/image/v2/C560BAQHOIi63tC8k8w/company-logo_200_200/company-logo_200_200/0/1660182933847/dicoding_logo?e=2147483647&v=beta&t=l_wm1BWTs5_HJgWfWCMyc5Q6H13x7p2ofF5MdjagCv0",
+      "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned the foundational concepts of software development including programming paradigms and software engineering principles."
     }
   ]
