@@ -24,7 +24,7 @@
       "id": "absensiku",
       "title": "AbsensiKu - Smart Workforce Management",
       "description": "A smart attendance management system designed to optimize team productivity. Featuring proactive notification systems, integrated task tracking, and direct user support to resolve operational bottlenecks in real-time.",
-      "image": "/imgPortofolio/absensiku_web.png",
+      "image": "/imgPortofolio/absensiku_web.webp",
       "techStack": [
         "React.js",
         "Vercel",
@@ -39,7 +39,7 @@
       "id": "nusantarago",
       "title": "Nusantara Go - ML-Powered Travel Discovery",
       "description": "An ML-powered tourism accelerator transforming how travelers discover Indonesia's natural beauty. Delivering personalized recommendations for hidden gems to support equitable national tourism growth.",
-      "image": "/imgPortofolio/nusantarago_web.png",
+      "image": "/imgPortofolio/nusantarago_web.webp",
       "techStack": [
         "Machine Learning",
         "React.js",

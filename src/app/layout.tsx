@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: "/imgPortofolio/pwa-icon192.png",
+    apple: "/imgPortofolio/pwa-icon192.ico",
   },
   openGraph: {
     title: "Salahudin Kholik — Frontend Developer",

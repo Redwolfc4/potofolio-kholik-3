@@ -2,8 +2,8 @@ const CACHE_NAME = 'sk-portfolio-v2';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/favicon.ico',
-  '/imgPortofolio/pwa-icon192.png',
-  '/imgPortofolio/pwa-icon512.png'
+  '/imgPortofolio/pwa-icon192.ico',
+  '/imgPortofolio/pwa-icon512.ico'
 ];
 
 self.addEventListener('install', (event) => {

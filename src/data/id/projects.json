@@ -24,7 +24,7 @@
       "id": "absensiku",
       "title": "AbsensiKu - Smart Workforce Management",
       "description": "Sistem manajemen kehadiran cerdas yang dirancang untuk mengoptimalkan produktivitas tim. Dilengkapi fitur notifikasi proaktif, pelacak tugas terintegrasi, dan dukungan pengguna langsung untuk mengatasi kendala operasional secara real-time.",
-      "image": "/imgPortofolio/absensiku_web.png",
+      "image": "/imgPortofolio/absensiku_web.webp",
       "techStack": [
         "React.js",
         "Vercel",
@@ -39,7 +39,7 @@
       "id": "nusantarago",
       "title": "Nusantara Go - ML-Powered Travel Discovery",
       "description": "Akselerator pariwisata berbasis Machine Learning yang merubah cara wisatawan menemukan keindahan Indonesia. Memberikan rekomendasi destinasi tersembunyi yang terpersonalisasi untuk mendukung pemerataan sektor pariwisata nasional.",
-      "image": "/imgPortofolio/nusantarago_web.png",
+      "image": "/imgPortofolio/nusantarago_web.webp",
       "techStack": [
         "Machine Learning",
         "React.js",

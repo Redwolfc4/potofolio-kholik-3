@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       siteName: "Salahudin Kholik Portofolio",
       images: [
         {
-          url: "/imgPortofolio/og-image.png",
+          url: "/imgPortofolio/og-image.webp",
           width: 1200,
           height: 630,
           alt: title,
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       card: "summary_large_image",
       title,
       description,
-      images: ["/imgPortofolio/og-image.png"],
+      images: ["/imgPortofolio/og-image.webp"],
     },
     robots: {
       index: true,
