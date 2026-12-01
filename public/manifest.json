@@ -5,28 +5,44 @@
   "id": "/",
   "start_url": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "background_color": "#f5ede3",
   "theme_color": "#19110d",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
   "scope": "/",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["portfolio", "developer"],
   "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon",
+      "purpose": "any"
+    },
     {
       "src": "/imgPortofolio/pwa-icon152.ico",
       "sizes": "152x152",
       "type": "image/x-icon",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/imgPortofolio/pwa-icon192.ico",
       "sizes": "192x192",
       "type": "image/x-icon",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/imgPortofolio/pwa-icon192.ico",
+      "sizes": "192x192",
+      "type": "image/x-icon",
+      "purpose": "maskable"
     },
     {
       "src": "/imgPortofolio/pwa-icon512.ico",
       "sizes": "256x256",
       "type": "image/x-icon",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

@@ -12,9 +12,13 @@ export default function PWARegister() {
           return registerSW();
         } else {
           return new Promise((resolve) => {
-            window.addEventListener("load", () => {
-              resolve(registerSW());
-            });
+            window.addEventListener(
+              "load",
+              () => {
+                resolve(registerSW());
+              },
+              { once: true }
+            );
           });
         }
       }
@@ -28,7 +32,10 @@ export default function PWARegister() {
 
 async function registerSW() {
   try {
-    const registration = await navigator.serviceWorker.register("/sw.js");
+    const registration = await navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none",
+    });
     console.log("PWA Service Worker registered with scope:", registration.scope);
     return registration.scope;
   } catch (error) {

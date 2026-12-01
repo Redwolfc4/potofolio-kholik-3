@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useMotionValue } from "framer-motion";
+import { m, useMotionValue, useSpring } from "framer-motion";
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 
 import { ExperienceDict } from "@/types/i18n";
@@ -81,13 +81,10 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
           {...whenMotionEnabled(motionEnabled, {
             initial: { opacity: 0, y: 24, scale: 0.98 },
             whileInView: { opacity: 1, y: 0, scale: 1 },
-            viewport: { once: true, amount: 0.2 },
+            viewport: { once: false, amount: 0.2 },
             transition: {
-              type: "spring",
-              stiffness: 80,
-              damping: 15,
-              mass: 1,
-              duration: 0.6,
+              duration: 0.5,
+              ease: [0.22, 1, 0.36, 1],
             },
           })}
           className="w-full max-w-md xl:max-w-lg 2xl:max-w-2xl z-20 pointer-events-auto"
@@ -248,6 +245,11 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
   const nodeRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const activeIdRef = useRef(activeId);
   const progress = useMotionValue(0);
+  const smoothProgress = useSpring(progress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  });
   const frameRef = useRef<number | null>(null);
 
   const selected = experiences.find((exp) => String(exp.id) === String(selectedId)) ?? null;
@@ -343,7 +345,8 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
           {...whenMotionEnabled(motionEnabled, {
             initial: { opacity: 0, y: 20 },
             whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true },
+            viewport: { once: false, amount: 0.2 },
+            transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
           })}
           className="text-4xl md:text-5xl xl:text-6xl font-black mb-20 text-center bg-clip-text text-transparent bg-linear-to-r from-primary via-primary/80 to-primary/60"
         >
@@ -359,7 +362,7 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
           <m.div
             aria-hidden="true"
             className="absolute left-4 md:left-1/2 top-0 w-1 -translate-x-1/2 origin-top rounded-full bg-primary shadow-[0_0_12px_rgba(var(--primary),0.45)]"
-            style={{ scaleY: progress, height: "100%" }}
+            style={{ scaleY: motionEnabled ? smoothProgress : progress, height: "100%" }}
           />
 
           <div role="list" aria-label={dict.title} className="space-y-12 md:space-y-24">
