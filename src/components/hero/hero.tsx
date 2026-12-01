@@ -156,8 +156,8 @@ export default function Hero({ dict }: { dict: HeroDict }) {
   }, [clearCloseMenuTimeout, clearCloseSubmenuTimeout, closeCvMenu]);
 
   return (
-    <section id="home" className="relative isolate w-full overflow-hidden py-24 lg:py-28">
-      <div className="absolute inset-0 -z-10">
+    <section id="home" className="relative z-30 w-full py-24 lg:py-28">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <m.div
           className="absolute -top-24 -left-20 h-80 w-80 rounded-full bg-primary/20 blur-3xl"
           {...whenMotionEnabled(motionEnabled, {
@@ -272,7 +272,7 @@ export default function Hero({ dict }: { dict: HeroDict }) {
                   />
                 </Button>
                 <div
-                  className={`absolute left-0 top-full z-20 mt-3 w-full min-w-60 transition-all duration-200 sm:w-64 ${isCvMenuOpen ? "pointer-events-auto translate-y-2 opacity-100 sm:translate-x-4" : "pointer-events-none opacity-0"}`}
+                  className={`absolute left-0 top-full z-40 mt-3 w-full min-w-60 transition-all duration-200 sm:w-64 ${isCvMenuOpen ? "pointer-events-auto translate-y-2 opacity-100 sm:translate-x-4" : "pointer-events-none opacity-0"}`}
                   onMouseEnter={() => {
                     clearCloseMenuTimeout();
                   }}
