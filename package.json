@@ -10,9 +10,7 @@
     "start": "bun .next/standalone/server.js",
     "prestart": "bun ./scripts/prepare-standalone.mjs",
     "lint": "eslint",
-    "docker:dev": "docker compose -f docker-compose.dev.yml up --build",
-    "docker:prod": "docker compose -f docker-compose.prod.yml up --build -d",
-    "test:load": "powershell -ExecutionPolicy Bypass -File ./run-test.ps1"
+    "test:load": "k6 run -e BASE_URL=http://localhost:3000 tests/k6/load-test.js"
   },
   "dependencies": {
     "@eslint/eslintrc": "^3.3.5",
