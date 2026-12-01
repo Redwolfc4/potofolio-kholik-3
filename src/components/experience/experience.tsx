@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useMotionValue, useSpring } from "framer-motion";
+import { m, useInView, useMotionValue, useSpring } from "framer-motion";
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 
 import { ExperienceDict } from "@/types/i18n";
@@ -24,6 +24,12 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
   const [isExpanded, setIsExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(cardRef, {
+    once: false,
+    margin: "-12% 0px -12% 0px",
+    amount: 0.25,
+  });
   const assignNodeRef = useCallback((node: HTMLLIElement | null) => {
     setNodeRef(exp.id, node);
   }, [exp.id, setNodeRef]);
@@ -78,12 +84,14 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
       {/* Card Section */}
       <div className="w-full md:w-1/2 flex justify-center md:px-8 2xl:px-12 order-none">
         <m.div
+          ref={cardRef}
           {...whenMotionEnabled(motionEnabled, {
-            initial: { opacity: 0, y: 24, scale: 0.98 },
-            whileInView: { opacity: 1, y: 0, scale: 1 },
-            viewport: { once: false, amount: 0.2 },
+            initial: { opacity: 0, y: 28, scale: 0.96 },
+            animate: isInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 28, scale: 0.96 },
             transition: {
-              duration: 0.5,
+              duration: 0.45,
               ease: [0.22, 1, 0.36, 1],
             },
           })}
