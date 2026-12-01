@@ -21,7 +21,6 @@ export interface HeroDict {
     cv: {
       label: string;
       viewLabel: string;
-      downloadLabel: string;
       image: {
         label: string;
         id: string;

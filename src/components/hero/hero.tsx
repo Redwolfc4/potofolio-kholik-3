@@ -8,7 +8,7 @@ import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { HeroDict } from "@/types/i18n";
 import { m } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
-import { ChevronDown, ChevronRight, Download, FileImage, FileText } from "lucide-react";
+import { ChevronDown, ChevronRight, FileImage, FileText } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -45,7 +45,6 @@ type CvMenuOption = {
   href: string;
   label: string;
   viewLabel: string;
-  downloadLabel: string;
 };
 
 type CvMenuItem = {
@@ -70,7 +69,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
         href: item.href,
         label: dict.buttons.cv.image[item.key],
         viewLabel: dict.buttons.cv.viewLabel,
-        downloadLabel: dict.buttons.cv.downloadLabel,
       })),
     },
     {
@@ -80,7 +78,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
         href: item.href,
         label: dict.buttons.cv.plain[item.key],
         viewLabel: dict.buttons.cv.viewLabel,
-        downloadLabel: dict.buttons.cv.downloadLabel,
       })),
     },
   ];
@@ -354,15 +351,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
                                       onClick={closeCvMenu}
                                     >
                                       {option.viewLabel}
-                                    </a>
-                                    <a
-                                      href={option.href}
-                                      download
-                                      className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                      onClick={closeCvMenu}
-                                    >
-                                      <Download className="size-3" aria-hidden="true" />
-                                      {option.downloadLabel}
                                     </a>
                                   </div>
                                 </div>
