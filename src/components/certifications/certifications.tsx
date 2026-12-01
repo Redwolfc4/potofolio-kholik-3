@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useSyncExternalStore, useEffect } from "react";
 import { m } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -8,10 +7,10 @@ import useEmblaCarousel from "embla-carousel-react";
 import { CertificationsDict } from "@/types/i18n";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useLongPressStore } from "@/stores/use-longpress-store";
-import { useHasMounted } from "@/hooks/use-has-mounted";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { EmblaNavButtons } from "@/components/ui/embla-nav-buttons";
+import { useEmblaControls } from "@/hooks/use-embla-controls";
 
 interface CertItemProps {
   cert: NonNullable<CertificationsDict["items"]>[number];
@@ -96,85 +95,7 @@ export default function CertGrid({ dict }: { dict: CertificationsDict }) {
     containScroll: "trimSnaps",
   });
 
-  const mounted = useHasMounted();
-
-  const prevBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => { };
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollPrev() : true),
-    () => true
-  );
-
-  const nextBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => { };
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollNext() : true),
-    () => true
-  );
-
-  useEffect(() => {
-    if (isMobile) return;
-    if (!emblaApi) return;
-    const viewport = emblaApi.rootNode();
-    const container = viewport.parentElement;
-    if (!container) return;
-
-    let isScrolling = false;
-
-    const onWheel = (e: WheelEvent) => {
-      const isHorizontalScroll = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const isShiftScroll = e.shiftKey && Math.abs(e.deltaY) > 0;
-
-      if (isHorizontalScroll || isShiftScroll) {
-        if (isScrolling) {
-          e.preventDefault();
-          return;
-        }
-
-        const delta = isShiftScroll ? e.deltaY : e.deltaX;
-
-        if (Math.abs(delta) > 5) {
-          isScrolling = true;
-
-          if (delta > 0) {
-            if (emblaApi.canScrollNext()) emblaApi.scrollNext();
-          } else {
-            if (emblaApi.canScrollPrev()) emblaApi.scrollPrev();
-          }
-
-          setTimeout(() => {
-            isScrolling = false;
-          }, 300);
-
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    };
-
-    container.addEventListener("wheel", onWheel, { passive: false });
-    return () => container.removeEventListener("wheel", onWheel);
-  }, [emblaApi, isMobile]);
+  const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi, isMobile);
 
   return (
     <section id="certifications" className="w-full relative overflow-hidden">

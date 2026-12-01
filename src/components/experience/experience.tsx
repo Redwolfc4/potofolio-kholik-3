@@ -289,14 +289,17 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
       if (!timeline || experiences.length === 0) return;
 
       const timelineRect = timeline.getBoundingClientRect();
-      const anchor = window.innerHeight * 0.42;
+      const anchor = window.innerHeight * 0.65;
+      const isAtBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
       let activeIndex = 0;
       experiences.forEach((exp, index) => {
         const node = nodeRefs.current[exp.id];
         if (!node) return;
         const nodeRect = node.getBoundingClientRect();
         const nodeCenter = nodeRect.top + nodeRect.height / 2;
-        if (nodeCenter <= anchor) activeIndex = index;
+        if (nodeCenter <= anchor || isAtBottom) activeIndex = index;
       });
 
       const nextActiveId = experiences[activeIndex]?.id ?? null;
@@ -305,15 +308,10 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
         setActiveId(nextActiveId);
       }
 
-      const activeNode = nextActiveId ? nodeRefs.current[nextActiveId] : null;
-      const activeRect = activeNode?.getBoundingClientRect();
       const railStart = timelineRect.top;
       const railLength = Math.max(timelineRect.height, 1);
-      const activePosition = activeRect
-        ? activeRect.top + activeRect.height / 2
-        : railStart;
-      const clampedPosition = Math.min(Math.max(activePosition, railStart), railStart + railLength);
-      progress.set((clampedPosition - railStart) / railLength);
+      const rawProgress = isAtBottom ? 1 : (anchor - railStart) / railLength;
+      progress.set(Math.min(Math.max(rawProgress, 0), 1));
     };
 
     const scheduleTimelineUpdate = () => {

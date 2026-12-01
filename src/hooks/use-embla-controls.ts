@@ -53,37 +53,43 @@ export function useEmblaControls(
     if (isMobile || !emblaApi) return;
 
     const viewport = emblaApi.rootNode();
-    const container = viewport.parentElement;
-    if (!container) return;
+    const target = viewport.closest("section") ?? viewport.parentElement;
+    if (!target) return;
 
     let isScrolling = false;
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
 
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) <= 10) {
-        return;
-      }
+      const isHorizontalScroll = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const delta = isHorizontalScroll ? event.deltaX : event.deltaY;
+      if (delta === 0) return;
 
-      if (isScrolling) return;
+      const canMove = delta > 0 ? emblaApi.canScrollNext() : emblaApi.canScrollPrev();
+      if (!canMove) return;
+
+      // Block vertical/Lenis page scroll across the whole section until carousel reaches its edge
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (isScrolling || Math.abs(delta) <= 4) return;
+
       isScrolling = true;
-
-      if (event.deltaX > 0) {
-        if (emblaApi.canScrollNext()) emblaApi.scrollNext();
-      } else if (emblaApi.canScrollPrev()) {
+      if (delta > 0) {
+        emblaApi.scrollNext();
+      } else {
         emblaApi.scrollPrev();
       }
 
-      setTimeout(() => {
+      resetTimer = setTimeout(() => {
         isScrolling = false;
-      }, 500);
-
-      event.preventDefault();
-      event.stopPropagation();
+      }, 260);
     };
 
-    container.addEventListener("wheel", onWheel, { passive: false });
+    target.addEventListener("wheel", onWheel, { passive: false, capture: true });
 
     return () => {
-      container.removeEventListener("wheel", onWheel);
+      target.removeEventListener("wheel", onWheel, { capture: true });
+      if (resetTimer) clearTimeout(resetTimer);
     };
   }, [emblaApi, isMobile]);
 
