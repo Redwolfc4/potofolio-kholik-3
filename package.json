@@ -10,6 +10,7 @@
     "start": "bun .next/standalone/server.js",
     "prestart": "bun ./scripts/prepare-standalone.mjs",
     "lint": "eslint",
+    "images:optimize": "python3 scripts/optimize-images.py",
     "test:load": "k6 run -e BASE_URL=http://localhost:3000 tests/k6/load-test.js"
   },
   "dependencies": {

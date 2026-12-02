@@ -58,7 +58,7 @@
       "id": "aura-parfume",
       "title": "Aura Parfume - Brand Identity Web",
       "description": "Platform pemasaran parfum inovatif yang memanfaatkan Contentful CMS untuk manajemen konten ultra-cepat dan integrasi WhatsApp untuk konversi penjualan instan. Dibangun dengan fokus pada efisiensi deploy dan strategi konten digital modern.",
-      "image": "/imgPortofolio/aura_parfume.jpeg",
+      "image": "/imgPortofolio/aura_parfume.webp",
       "techStack": [
         "Next.js",
         "Contentful CMS",
@@ -103,7 +103,7 @@
       "id": "notes-app-fundamental",
       "title": "Modern Notes Architecture",
       "description": "Eksplorasi mendalam tentang skalabilitas JavaScript modern menggunakan Web Components dan Shadow DOM. Membangun sistem catatan yang terenkapsulasi dengan performa tinggi dan desain UI yang reusable.",
-      "image": "/imgPortofolio/notes_app_fundamental.jpeg",
+      "image": "/imgPortofolio/notes_app_fundamental.webp",
       "techStack": [
         "Web Components",
         "Shadow DOM",
@@ -118,7 +118,7 @@
       "id": "bookshelf-app",
       "title": "Bookshelf Precision Manager",
       "description": "Sistem manajemen pustaka digital yang presisi dengan implementasi Local Storage untuk persistensi data tanpa server. Mengutamakan pengalaman pengguna dalam mengorganisir literatur pribadi secara intuitif.",
-      "image": "/imgPortofolio/book_self_app.jpeg",
+      "image": "/imgPortofolio/book_self_app.webp",
       "techStack": [
         "JavaScript ES6",
         "Local Storage",
@@ -133,7 +133,7 @@
       "id": "animebook-project",
       "title": "AnimeBook Ecosystem",
       "description": "Katalog anime interaktif yang menggabungkan desain visual dinamis dengan navigasi responsif. Menghadirkan standar kualitas tinggi sesuai kurikulum unggulan dari Dicoding x DBS Foundation.",
-      "image": "/imgPortofolio/animebookProject.jpeg",
+      "image": "/imgPortofolio/animebookProject.webp",
       "techStack": [
         "HTML5",
         "CSS3",
@@ -148,7 +148,7 @@
       "id": "mebest-travel",
       "title": "MeBest Travel Integration",
       "description": "Platform kolaboratif yang menjembatani informasi destinasi dengan transaksi perjalanan terintegrasi. Dirancang untuk meningkatkan eksposur kekayaan budaya Indonesia melalui solusi digital terpadu.",
-      "image": "/imgPortofolio/me_best_travel.jpeg",
+      "image": "/imgPortofolio/me_best_travel.webp",
       "techStack": [
         "Web Development",
         "Team Collaboration",
@@ -163,7 +163,7 @@
       "id": "catatanku-react",
       "title": "Catatanku - React Evolution",
       "description": "Evolusi aplikasi manajemen catatan ke arsitektur React.js. Mengintegrasikan routing dinamis (React Router) dan manajemen state yang canggih untuk menghadirkan pengalaman Single Page Application yang mulus.",
-      "image": "/imgPortofolio/catatanku_react.jpeg",
+      "image": "/imgPortofolio/catatanku_react.webp",
       "techStack": [
         "React.js",
         "React Router DOM",

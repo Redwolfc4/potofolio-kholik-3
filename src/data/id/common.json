@@ -37,7 +37,7 @@
     "name": "Salahudin Kholik Prasetyono",
     "description": "Pengembang frontend yang fokus membangun pengalaman web yang modern, beranimasi, dan aksesibel.",
     "image": {
-      "src": "/imgPortofolio/profile.jpg",
+      "src": "/imgPortofolio/profile.webp",
       "alt": "Potret Salahudin Kholik Prasetyono",
       "fallbackSrc": "/placeholders/avatar-fallback.svg"
     },
