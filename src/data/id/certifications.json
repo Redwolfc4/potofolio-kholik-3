@@ -136,6 +136,24 @@
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
       "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Mempelajari konsep dasar pengembangan software termasuk paradigma pemrograman dan prinsip rekayasa perangkat lunak."
+    },
+    {
+      "id": "16",
+      "title": "Surat Keterangan Pemagangan (MagangHub Kemnaker) - IT Software Engineer Internship",
+      "issuer": "Lincah Cipta Harapan (Member of Ordonesia) × Kemnaker",
+      "date": "Mei 2026",
+      "credentialUrl": "/docs/portofolio/sertifikat/lincah-maganghub-certificate.pdf",
+      "image": "/imgPortofolio/brands/lincah.webp",
+      "description": "Surat keterangan penyelesaian Program Pemagangan Lulusan Perguruan Tinggi (MagangHub Kemnaker) pada posisi IT Software Engineer Internship dari 24 November 2025 s.d. 23 Mei 2026. Nomor: SK-MN.032.002171.02.2025."
+    },
+    {
+      "id": "17",
+      "title": "Surat Keterangan Kerja (Certificate of Employee) - Full Stack Developer",
+      "issuer": "PT Qualita Indonesia",
+      "date": "Nov 2026",
+      "credentialUrl": "/docs/portofolio/sertifikat/qualita-employment-certificate.pdf",
+      "image": "/imgPortofolio/qualita.webp",
+      "description": "Surat keterangan kerja resmi atas masa kerja sebagai Full Stack Developer dari 25 Mei 2026 hingga 19 November 2026. Nomor Surat: 197/HRD/QI/XI/2026."
     }
   ]
 }

@@ -125,7 +125,7 @@ export default async function RootLayout({
                   email: "salahudinkoliq10@gmail.com",
                   url: baseUrl,
                   sameAs: [
-                    "https://github.com/kholik-3",
+                    "https://github.com/Redwolfc4/",
                     "https://www.linkedin.com/in/salahudin-kholik-prasetyono",
                   ],
                 }),

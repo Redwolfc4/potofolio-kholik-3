@@ -136,6 +136,24 @@
       "credentialUrl": "https://www.dicoding.com/users/redwolfc4/academies",
       "image": "/imgPortofolio/brands/dicoding.webp",
       "description": "Learned the foundational concepts of software development including programming paradigms and software engineering principles."
+    },
+    {
+      "id": "16",
+      "title": "MagangHub Internship Certificate - IT Software Engineer Internship",
+      "issuer": "Lincah Cipta Harapan (Member of Ordonesia) × Kemnaker",
+      "date": "May 2026",
+      "credentialUrl": "/docs/portofolio/sertifikat/lincah-maganghub-certificate.pdf",
+      "image": "/imgPortofolio/brands/lincah.webp",
+      "description": "Certificate of completion for the Ministry of Manpower (Kemnaker MagangHub) Graduate Internship Program as an IT Software Engineer Intern from November 24, 2025 to May 23, 2026. Number: SK-MN.032.002171.02.2025."
+    },
+    {
+      "id": "17",
+      "title": "Certificate of Employee (Employment Certificate) - Full Stack Developer",
+      "issuer": "PT Qualita Indonesia",
+      "date": "Nov 2026",
+      "credentialUrl": "/docs/portofolio/sertifikat/qualita-employment-certificate.pdf",
+      "image": "/imgPortofolio/qualita.webp",
+      "description": "Official employment certificate confirming service as a Full Stack Developer from May 25, 2026 to November 19, 2026. Document Number: 197/HRD/QI/XI/2026."
     }
   ]
 }
