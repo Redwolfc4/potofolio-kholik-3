@@ -7,9 +7,6 @@ export interface ExperienceItem {
   description: string[];
   techStack: string[];
   logo?: string;
-  previewImage?: string;
-  previewAlt?: string;
-  projectUrl?: string;
 }
 
 export interface ExperienceDict {

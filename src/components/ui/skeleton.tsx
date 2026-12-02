@@ -136,10 +136,16 @@ export function useSectionReady<T extends HTMLElement = HTMLElement>({
   const ref = React.useRef<T | null>(null);
 
   React.useEffect(() => {
-    if (!revealOnView || inView || !pageReady) return;
+    if (!revealOnView || inView) return;
 
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    // If the user already jumped past or into this section, mark it in view right away
+    if (node.getBoundingClientRect().top <= window.innerHeight + 150) {
       setInView(true);
       return;
     }
@@ -156,7 +162,7 @@ export function useSectionReady<T extends HTMLElement = HTMLElement>({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [revealOnView, inView, pageReady]);
+  }, [revealOnView, inView]);
 
   React.useEffect(() => {
     if (!revealOnView || !inView || settled) return;

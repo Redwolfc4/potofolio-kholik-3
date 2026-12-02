@@ -1,7 +1,6 @@
 "use client";
 
 import { m, useInView, useMotionValue, useSpring } from "framer-motion";
-import { ExternalLink } from "lucide-react";
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 
 import { ExperienceDict } from "@/types/i18n";
@@ -157,45 +156,17 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
               )}
               {!isTruncated && <div className="mb-4" />}
 
-              {exp.previewImage && (
-                <div className="mb-4 overflow-hidden rounded-2xl border border-border/70 bg-muted aspect-video">
-                  <ImageWithFallback
-                    src={exp.previewImage}
-                    alt={exp.previewAlt || `${exp.company} preview`}
-                    fallbackSrc="/placeholders/project-fallback.svg"
-                    width={960}
-                    height={540}
-                    sizes="(max-width: 768px) 90vw, 420px"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                  />
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  className={`inline-flex items-center gap-2 text-[0.625rem] xl:text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${opacityTransitionClass}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelect(exp.id, e.currentTarget);
-                  }}
-                >
-                  <span>{dict.viewDetails}</span>
-                  <span aria-hidden="true" className={`h-px bg-primary ${transitionClass} ${isHovered ? "w-8 xl:w-12" : "w-4 xl:w-6 md:group-hover/card:w-8 xl:md:group-hover/card:w-12"}`} />
-                </button>
-                {exp.projectUrl && (
-                  <a
-                    href={exp.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 text-[0.625rem] xl:text-xs font-bold text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    <span>Qualita Compro</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
+              <button
+                type="button"
+                className={`inline-flex items-center gap-2 text-[0.625rem] xl:text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${opacityTransitionClass}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(exp.id, e.currentTarget);
+                }}
+              >
+                <span>{dict.viewDetails}</span>
+                <span aria-hidden="true" className={`h-px bg-primary ${transitionClass} ${isHovered ? "w-8 xl:w-12" : "w-4 xl:w-6 md:group-hover/card:w-8 xl:md:group-hover/card:w-12"}`} />
+              </button>
             </div>
 
             <div className={`absolute top-6 right-6 max-w-[calc(100%-3rem)] transition-opacity ${isHovered ? "opacity-100" : "opacity-30 md:group-hover/card:opacity-100"}`}>
@@ -519,33 +490,6 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
             </div>
 
             <div className="space-y-4 xl:space-y-6">
-              {selected.previewImage && (
-                <div className="space-y-2">
-                  <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted aspect-video">
-                    <ImageWithFallback
-                      src={selected.previewImage}
-                      alt={selected.previewAlt || `${selected.company} preview`}
-                      fallbackSrc="/placeholders/project-fallback.svg"
-                      width={960}
-                      height={540}
-                      sizes="(max-width: 768px) 90vw, 720px"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  {selected.projectUrl && (
-                    <a
-                      href={selected.projectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                    >
-                      <span>Qualita Compro</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              )}
-
               <h4 className="font-bold text-xs uppercase tracking-widest text-muted-foreground">{dict.responsibilities}</h4>
               <ul className="space-y-3 xl:space-y-4">
                 {selected.description.map((item, idx) => (

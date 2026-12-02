@@ -59,6 +59,7 @@ export default function SiteHeader({ lang, dict }: { lang: string; dict: HeaderD
           <div className="flex items-center gap-4 ml-4 border-l pl-4 border-border/50">
             <Link
               href={`/${toggleLang}`}
+              prefetch={false}
               className="cursor-pointer text-xs font-bold uppercase hover:text-primary transition-colors"
             >
               {toggleLang}
@@ -69,6 +70,7 @@ export default function SiteHeader({ lang, dict }: { lang: string; dict: HeaderD
         <div className="md:hidden flex items-center gap-2">
           <Link
             href={`/${toggleLang}`}
+            prefetch={false}
             className="cursor-pointer text-xs font-bold uppercase px-2 py-1 rounded border border-border/70 hover:bg-accent/70 transition-colors"
           >
             {toggleLang}
@@ -104,6 +106,7 @@ export default function SiteHeader({ lang, dict }: { lang: string; dict: HeaderD
               </div>
               <Link
                 href={`/${toggleLang}`}
+                prefetch={false}
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 rounded-md border border-border/70 px-3 py-1.5 text-xs font-bold uppercase transition-colors hover:bg-accent/70"
               >

@@ -1,24 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Image, { type ImageProps } from "next/image";
 
 import { DEFAULT_SKELETON_TIMEOUT_MS, Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-type ImageWithFallbackProps = Omit<ImageProps, "src" | "alt"> & {
+type ImageWithFallbackProps = Omit<ImageProps, "src" | "alt" | "onError"> & {
   src: string;
   alt: string;
   fallbackSrc: string;
   loadTimeoutMs?: number;
   showSkeleton?: boolean;
   skeletonClassName?: string;
+  onError?: (event?: Event) => void;
 };
 
 const UNOPTIMIZED_REMOTE_HOSTS = new Set([
   "media.licdn.com",
   "cdn.jsdelivr.net",
-  "i.ibb.co.com",
 ]);
 
 function isRemoteImage(src: string) {
@@ -26,6 +26,21 @@ function isRemoteImage(src: string) {
 }
 
 function shouldBypassImageOptimization(src: string) {
+  const cleanPath = src.split(/[?#]/, 1)[0].toLowerCase();
+
+  if (
+    cleanPath.endsWith(".svg") ||
+    src.startsWith("data:") ||
+    src.startsWith("blob:")
+  ) {
+    return true;
+  }
+
+  // Serve already-compressed local WebP assets directly without queueing via /_next/image
+  if (src.startsWith("/") && cleanPath.endsWith(".webp")) {
+    return true;
+  }
+
   if (!isRemoteImage(src)) {
     return false;
   }
@@ -58,6 +73,13 @@ export default function ImageWithFallback({
 
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const onLoadRef = useRef(onLoad);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onLoadRef.current = onLoad;
+    onErrorRef.current = onError;
+  }, [onLoad, onError]);
 
   useEffect(() => {
     setCurrentSrc(normalizedSrc);
@@ -104,6 +126,11 @@ export default function ImageWithFallback({
     }
 
     const timer = window.setTimeout(() => {
+      const img = imgRef.current;
+      if (img && img.complete && img.naturalWidth > 0) {
+        setLoaded(true);
+        return;
+      }
       setCurrentSrc(fallbackSrc);
     }, loadTimeoutMs);
 
@@ -118,6 +145,44 @@ export default function ImageWithFallback({
       setLoaded(true);
     }
   }, []);
+
+  const handleImageLoad = useCallback((event: SyntheticEvent<HTMLImageElement>) => {
+    setLoaded(true);
+    onLoadRef.current?.(event);
+  }, []);
+
+  // Attach native error listener directly on the <img> instead of passing `onError` to
+  // next/image — passing `onError` makes next/image execute `img.src = img.src` in its ref,
+  // which aborts in-flight image fetches (NS_BINDING_ABORTED) in Firefox.
+  useEffect(() => {
+    if (!shouldLoad) {
+      return;
+    }
+
+    const img = imgRef.current;
+    if (!img) {
+      return;
+    }
+
+    const handleNativeError = (event?: Event) => {
+      if (currentSrc !== fallbackSrc) {
+        setCurrentSrc(fallbackSrc);
+      } else {
+        setLoaded(true);
+      }
+      onErrorRef.current?.(event);
+    };
+
+    if (img.complete && img.naturalWidth === 0) {
+      handleNativeError();
+      return;
+    }
+
+    img.addEventListener("error", handleNativeError);
+    return () => {
+      img.removeEventListener("error", handleNativeError);
+    };
+  }, [shouldLoad, currentSrc, fallbackSrc]);
 
   const isSkeletonVisible = showSkeleton && (!shouldLoad || !loaded);
   const fillsParent = Boolean(props.fill) || /\b(w-full|h-full)\b/.test(className ?? "");
@@ -158,19 +223,7 @@ export default function ImageWithFallback({
           className={className}
           unoptimized={props.unoptimized ?? shouldBypassImageOptimization(currentSrc)}
           loading={props.priority ? undefined : "eager"}
-          onLoad={(event) => {
-            setLoaded(true);
-            onLoad?.(event);
-          }}
-          onError={(event) => {
-            if (currentSrc !== fallbackSrc) {
-              setCurrentSrc(fallbackSrc);
-            } else {
-              setLoaded(true);
-            }
-
-            onError?.(event);
-          }}
+          onLoad={handleImageLoad}
         />
       )}
     </span>

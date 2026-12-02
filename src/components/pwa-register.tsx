@@ -8,6 +8,13 @@ export default function PWARegister() {
       return;
     }
 
+    // Never leave a service worker active during development: Next.js dev chunks,
+    // HMR, and locale reloads abort SW-intercepted fetches (NS_BINDING_ABORTED).
+    if (process.env.NODE_ENV !== "production") {
+      void unregisterDevSW();
+      return;
+    }
+
     const onLoad = () => {
       void registerSW();
     };
@@ -22,6 +29,20 @@ export default function PWARegister() {
   }, []);
 
   return null;
+}
+
+async function unregisterDevSW() {
+  try {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+
+    if ("caches" in window) {
+      const cacheKeys = await caches.keys();
+      await Promise.all(cacheKeys.map((key) => caches.delete(key)));
+    }
+  } catch {
+    // Ignore cleanup failures in restricted browser contexts
+  }
 }
 
 async function registerSW() {

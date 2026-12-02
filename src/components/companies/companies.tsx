@@ -66,6 +66,7 @@ export default function Marquee({ dict }: { dict: CommonDict }) {
                           fallbackSrc="/placeholders/logo-fallback.svg"
                           className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-500 hover:scale-110"
                           fill
+                          loading="eager"
                           unoptimized
                           draggable="false"
                           referrerPolicy="no-referrer"

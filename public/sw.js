@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sk-portfolio-v5';
+const CACHE_NAME = 'sk-portfolio-v6';
 const ASSETS_TO_CACHE = [
   '/',
   '/manifest.json',
@@ -41,6 +41,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const url = new URL(request.url);
+
+  // Never intercept Next.js internal chunks, image optimizer requests, RSC payloads, or API calls
+  if (
+    url.pathname.startsWith('/_next/') ||
+    url.pathname.startsWith('/api/') ||
+    url.searchParams.has('_rsc')
+  ) {
+    return;
+  }
+
   // Network-first for navigation requests, falling back to cache when offline
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -57,12 +68,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets
+  // Cache-first only for static public assets
   event.respondWith(
     caches.match(request).then((cached) => {
       return (
         cached ||
-        fetch(request).catch(() => new Response('', { status: 503, statusText: 'Offline' }))
+        fetch(request).catch(() => Response.error())
       );
     })
   );
