@@ -6,12 +6,30 @@
   "header": {
     "logo": "Kholik",
     "nav": [
-      { "label": "Beranda", "href": "#home" },
-      { "label": "Tentang", "href": "#about" },
-      { "label": "Teknologi", "href": "#techstack" },
-      { "label": "Proyek", "href": "#projects" },
-      { "label": "Pengalaman", "href": "#experience" },
-      { "label": "Kontak", "href": "#contact" }
+      {
+        "label": "Beranda",
+        "href": "#home"
+      },
+      {
+        "label": "Tentang",
+        "href": "#about"
+      },
+      {
+        "label": "Teknologi",
+        "href": "#techstack"
+      },
+      {
+        "label": "Proyek",
+        "href": "#projects"
+      },
+      {
+        "label": "Pengalaman",
+        "href": "#experience"
+      },
+      {
+        "label": "Kontak",
+        "href": "#contact"
+      }
     ]
   },
   "hero": {
@@ -45,7 +63,7 @@
     "marquee": "Merek Kolaboratif"
   },
   "contact": {
-    "title": "Hubungi Kami",
+    "title": "Hubungi Saya",
     "name": "Nama",
     "email": "Email",
     "subject": "Subjek",
