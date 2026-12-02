@@ -11,6 +11,7 @@ import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { EmblaNavButtons } from "@/components/ui/embla-nav-buttons";
 import { useEmblaControls } from "@/hooks/use-embla-controls";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 interface CertItemProps {
   cert: NonNullable<CertificationsDict["items"]>[number];
@@ -95,10 +96,41 @@ export default function CertGrid({ dict }: { dict: CertificationsDict }) {
     containScroll: "trimSnaps",
   });
 
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi, isMobile);
 
+  if (!ready) {
+    return (
+      <section
+        id="certifications"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="w-full relative overflow-hidden"
+      >
+        <div className="py-20 px-4 sm:px-10 max-w-7xl mx-auto space-y-12">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-10 w-64" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl border border-border/60 bg-card/50 space-y-4"
+              >
+                <Skeleton variant="card" className="aspect-[16/10] w-full rounded-xl" />
+                <Skeleton variant="text" className="h-6 w-4/5" />
+                <Skeleton variant="text" className="h-4 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="certifications" className="w-full relative overflow-hidden">
+    <section id="certifications" ref={sectionRef} className="w-full relative overflow-hidden">
       {/* Background Decorative Element – simplified for performance */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
         <div className="absolute -top-12 -right-12 w-60 h-60 bg-primary/5 rounded-full blur-3xl" />

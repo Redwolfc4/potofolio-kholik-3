@@ -17,11 +17,15 @@
       "period": "Mei 2026 - Nov 2026",
       "description": [
         "Mengembangkan platform enterprise Field Service Management dan Repair Management menggunakan Next.js, React.js, dan Go (Golang), dengan progres masing-masing mencapai 80% dan 70%.",
+        "Berkontribusi pada pengembangan Company Profile Qualita V2 melalui AI image generation dan integrasi prototipe 3D ke website.",
         "Membangun dan memelihara lebih dari 30 endpoint API menggunakan PostgreSQL, Redis, dan MinIO.",
         "Mengembangkan antarmuka responsif menggunakan Tailwind CSS dan alat manajemen state modern.",
         "Memanfaatkan ChatGPT, Antigravity, dan OpenCode dengan 9Router untuk meningkatkan efisiensi pengembangan, memvalidasi kode yang dihasilkan, dan menjaga arsitektur perangkat lunak yang konsisten.",
         "Berkolaborasi dengan tim untuk menyelesaikan tantangan teknis, meningkatkan sistem yang sudah ada, dan mendukung operasional IT, termasuk instalasi ulang mesin dan pengaturan telepon."
       ],
+      "previewImage": "/imgPortofolio/qualita_compro.webp",
+      "previewAlt": "Preview Company Profile PT Qualita Indonesia",
+      "projectUrl": "https://3456-agqxvdozsdwj6s7ojexuuqqtre.instabox.tech/terms/",
       "techStack": [
         "Next.js",
         "React.js",
@@ -30,6 +34,8 @@
         "Redis",
         "MinIO",
         "Tailwind CSS",
+        "AI Image Generation",
+        "3D Web Integration",
         "ChatGPT",
         "Antigravity",
         "OpenCode",

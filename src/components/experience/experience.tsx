@@ -1,6 +1,7 @@
 "use client";
 
 import { m, useInView, useMotionValue, useSpring } from "framer-motion";
+import { ExternalLink } from "lucide-react";
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 
 import { ExperienceDict } from "@/types/i18n";
@@ -10,6 +11,7 @@ import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect, isActive, setNodeRef }: {
   exp: NonNullable<ExperienceDict["items"]>[number];
@@ -155,17 +157,45 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
               )}
               {!isTruncated && <div className="mb-4" />}
 
+              {exp.previewImage && (
+                <div className="mb-4 overflow-hidden rounded-2xl border border-border/70 bg-muted aspect-video">
+                  <ImageWithFallback
+                    src={exp.previewImage}
+                    alt={exp.previewAlt || `${exp.company} preview`}
+                    fallbackSrc="/placeholders/project-fallback.svg"
+                    width={960}
+                    height={540}
+                    sizes="(max-width: 768px) 90vw, 420px"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
-                type="button"
-                className={`inline-flex items-center gap-2 text-[0.625rem] xl:text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${opacityTransitionClass}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelect(exp.id, e.currentTarget);
-                }}
-              >
-                <span>{dict.viewDetails}</span>
-                <span aria-hidden="true" className={`h-px bg-primary ${transitionClass} ${isHovered ? "w-8 xl:w-12" : "w-4 xl:w-6 md:group-hover/card:w-8 xl:md:group-hover/card:w-12"}`} />
-              </button>
+                  type="button"
+                  className={`inline-flex items-center gap-2 text-[0.625rem] xl:text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${opacityTransitionClass}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(exp.id, e.currentTarget);
+                  }}
+                >
+                  <span>{dict.viewDetails}</span>
+                  <span aria-hidden="true" className={`h-px bg-primary ${transitionClass} ${isHovered ? "w-8 xl:w-12" : "w-4 xl:w-6 md:group-hover/card:w-8 xl:md:group-hover/card:w-12"}`} />
+                </button>
+                {exp.projectUrl && (
+                  <a
+                    href={exp.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 text-[0.625rem] xl:text-xs font-bold text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <span>Qualita Compro</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
             </div>
 
             <div className={`absolute top-6 right-6 max-w-[calc(100%-3rem)] transition-opacity ${isHovered ? "opacity-100" : "opacity-30 md:group-hover/card:opacity-100"}`}>
@@ -244,6 +274,7 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
 });
 
 export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const isMobile = useIsMobile();
   const experiences = dict.items;
@@ -343,8 +374,59 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
     };
   }, [experiences, progress]);
 
+  if (!ready) {
+    return (
+      <section
+        id="experience"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative"
+      >
+        <div className="mx-auto space-y-16">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-12 w-72 sm:w-96" />
+          </div>
+          <div className="relative space-y-14">
+            <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-border/40" />
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`flex flex-col md:flex-row items-center gap-8 ${
+                  idx % 2 === 1 ? "md:flex-row-reverse" : ""
+                }`}
+              >
+                <div className="w-full md:w-1/2 md:px-12 xl:px-20">
+                  <div className="p-6 xl:p-8 rounded-3xl border border-border/60 bg-card/50 space-y-4">
+                    <div className="flex items-center gap-4">
+                      <Skeleton variant="card" className="w-16 h-16 shrink-0 rounded-2xl" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton variant="text" className="h-6 w-3/4" />
+                        <Skeleton variant="text" className="h-4 w-1/2" />
+                      </div>
+                    </div>
+                    <Skeleton variant="text" className="h-4 w-full" />
+                    <Skeleton variant="text" className="h-4 w-5/6" />
+                    <div className="flex gap-2 pt-2">
+                      <Skeleton variant="pill" className="h-6 w-20" />
+                      <Skeleton variant="pill" className="h-6 w-24" />
+                      <Skeleton variant="pill" className="h-6 w-16" />
+                    </div>
+                  </div>
+                </div>
+                <div className="hidden md:flex w-1/2 px-12 xl:px-20">
+                  <Skeleton variant="text" className="h-5 w-40" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="experience" aria-labelledby="experience-title" className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative">
+    <section id="experience" ref={sectionRef} aria-labelledby="experience-title" className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative">
       <div className="mx-auto">
         <m.h2
           id="experience-title"
@@ -399,7 +481,7 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
               initial: { opacity: 0, scale: 0.95 },
               animate: { opacity: 1, scale: 1 },
             })}
-            className="bg-card border rounded-3xl shadow-xl w-full max-w-2xl xl:max-w-4xl p-8"
+            className="bg-card border rounded-3xl shadow-xl w-full max-w-2xl xl:max-w-4xl max-h-[90vh] overflow-y-auto p-8"
           >
             <div className="flex items-start justify-between gap-4 mb-6 xl:mb-8">
               <div>
@@ -437,6 +519,33 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
             </div>
 
             <div className="space-y-4 xl:space-y-6">
+              {selected.previewImage && (
+                <div className="space-y-2">
+                  <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted aspect-video">
+                    <ImageWithFallback
+                      src={selected.previewImage}
+                      alt={selected.previewAlt || `${selected.company} preview`}
+                      fallbackSrc="/placeholders/project-fallback.svg"
+                      width={960}
+                      height={540}
+                      sizes="(max-width: 768px) 90vw, 720px"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  {selected.projectUrl && (
+                    <a
+                      href={selected.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <span>Qualita Compro</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              )}
+
               <h4 className="font-bold text-xs uppercase tracking-widest text-muted-foreground">{dict.responsibilities}</h4>
               <ul className="space-y-3 xl:space-y-4">
                 {selected.description.map((item, idx) => (

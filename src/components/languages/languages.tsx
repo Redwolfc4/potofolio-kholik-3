@@ -5,6 +5,7 @@ import { Languages, Globe, LucideIcon } from "lucide-react";
 import { LanguagesDict } from "@/types/i18n";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 const iconMap: Record<string, LucideIcon> = {
   Languages,
@@ -12,6 +13,7 @@ const iconMap: Record<string, LucideIcon> = {
 };
 
 export default function LanguageSection({ dict }: { dict: LanguagesDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const getLevelWidth = (level: string): string => {
     if (level === "Native") return "100%";
@@ -19,8 +21,40 @@ export default function LanguageSection({ dict }: { dict: LanguagesDict }) {
     return "30%";
   };
 
+  if (!ready) {
+    return (
+      <section
+        id="languages"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="py-20 w-full flex flex-col items-center justify-center bg-background/70 border-y border-border/50 relative overflow-hidden"
+      >
+        <div className="max-w-4xl w-full px-6 space-y-10">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-10 w-52" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl border border-border/60 bg-card/50 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <Skeleton variant="text" className="h-6 w-28" />
+                  <Skeleton variant="pill" className="h-6 w-16" />
+                </div>
+                <Skeleton variant="text" className="h-3 w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="py-20 w-full flex flex-col items-center justify-center bg-background/70 border-y border-border/50 relative overflow-hidden">
+    <section id="languages" ref={sectionRef} className="py-20 w-full flex flex-col items-center justify-center bg-background/70 border-y border-border/50 relative overflow-hidden">
       {/* Removed floating orbs for performance – section is already complex with backdrop-blur cards */}
       <div className="container px-4 md:px-6 relative z-10">
         <m.div

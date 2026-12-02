@@ -2,6 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Skeleton, useSkeletonTimeout } from "@/components/ui/skeleton";
+
 type EmblaNavButtonsProps = {
   mounted: boolean;
   prevDisabled: boolean;
@@ -27,14 +29,27 @@ export function EmblaNavButtons({
   nextClassName,
   iconClassName,
 }: EmblaNavButtonsProps) {
-  if (!mounted) return null;
+  const timedOut = useSkeletonTimeout(!mounted, 3000);
+
+  if (!mounted && !timedOut) {
+    return (
+      <>
+        <span className={`${prevClassName} pointer-events-none`} aria-hidden="true">
+          <Skeleton variant="circle" className={iconClassName} />
+        </span>
+        <span className={`${nextClassName} pointer-events-none`} aria-hidden="true">
+          <Skeleton variant="circle" className={iconClassName} />
+        </span>
+      </>
+    );
+  }
 
   return (
     <>
       <button
         type="button"
         onClick={onPrev}
-        disabled={prevDisabled}
+        disabled={!mounted || prevDisabled}
         aria-label={prevLabel}
         className={prevClassName}
       >
@@ -43,7 +58,7 @@ export function EmblaNavButtons({
       <button
         type="button"
         onClick={onNext}
-        disabled={nextDisabled}
+        disabled={!mounted || nextDisabled}
         aria-label={nextLabel}
         className={nextClassName}
       >

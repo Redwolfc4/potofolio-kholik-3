@@ -4,10 +4,37 @@ import { CommonDict } from "@/types/i18n";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { companies } from "@/lib/companies";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 export default function Marquee({ dict }: { dict: CommonDict }) {
+  const { ref, ready } = useSectionReady<HTMLElement>();
   const isMobile = useIsMobile();
   const groups = isMobile ? [0] : [0, 1];
+
+  if (!ready) {
+    return (
+      <section
+        ref={ref}
+        id="companies"
+        aria-label="Loading collaborative brands"
+        className="w-full py-24"
+      >
+        <div className="mx-auto mb-12 px-8">
+          <Skeleton variant="title" className="mx-auto h-9 w-64" />
+        </div>
+        <div className="w-full border-y bg-muted/30 py-12">
+          <div className="mx-auto flex max-w-6xl items-center justify-center gap-12 overflow-hidden px-8">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Skeleton
+                key={index}
+                className="h-20 w-40 shrink-0 rounded-xl md:h-24 md:w-44"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="companies" className="py-24 w-full overflow-hidden flex flex-col items-center gap-12 relative">

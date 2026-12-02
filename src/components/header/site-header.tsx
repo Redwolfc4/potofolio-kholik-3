@@ -6,12 +6,39 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 
 import { HeaderDict } from "@/types/i18n";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 export default function SiteHeader({ lang, dict }: { lang: string; dict: HeaderDict }) {
   const [open, setOpen] = useState(false);
+  const { ref, ready } = useSectionReady<HTMLElement>({ revealOnView: false });
   const NavItems = dict.nav;
 
   const toggleLang = lang === "en" ? "id" : "en";
+
+  if (!ready) {
+    return (
+      <header
+        ref={ref}
+        aria-label="Loading header"
+        className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/70 backdrop-blur-xl"
+      >
+        <div className="mx-auto flex items-center justify-between px-10 py-4">
+          <Skeleton className="h-6 w-24" />
+          <div className="hidden items-center gap-6 md:flex">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-4 w-16" />
+            ))}
+            <Skeleton variant="circle" className="ml-4 h-9 w-9" />
+          </div>
+          <div className="flex items-center gap-2 md:hidden">
+            <Skeleton className="h-7 w-10" />
+            <Skeleton variant="circle" className="h-9 w-9" />
+            <Skeleton className="h-9 w-9 rounded-md" />
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/70 shadow-[0_10px_32px_rgba(95,58,34,0.08)] backdrop-blur-xl dark:shadow-[0_14px_40px_rgba(0,0,0,0.32)]">

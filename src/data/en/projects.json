@@ -6,6 +6,55 @@
   "showLess": "Show less",
   "items": [
     {
+      "id": "qifess",
+      "title": "QIFESS - Enterprise ERP & Super App",
+      "description": "An integrated enterprise ERP and Super App ecosystem for PT Qualita Indonesia, unifying CRM, Field Service, Repair, Inventory, Procurement, HR, Product Hub, Technical Support, and Document Management in a single workspace.",
+      "image": "/imgPortofolio/qifess_web.webp",
+      "techStack": [
+        "Next.js",
+        "React.js",
+        "Go (Golang)",
+        "PostgreSQL",
+        "Redis",
+        "MinIO"
+      ],
+      "projectUrl": "https://qifess.id",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "qualita-company-profile",
+      "title": "PT Qualita Indonesia - Company Profile",
+      "description": "A modern corporate profile website for PT Qualita Indonesia showcasing nationwide field engineering services, IoT and QIFESS software solutions, interactive product catalogs, and career portals.",
+      "image": "/imgPortofolio/qualita_web.webp",
+      "techStack": [
+        "Astro",
+        "React.js",
+        "Tailwind CSS",
+        "MDX",
+        "Vercel"
+      ],
+      "projectUrl": "https://3456-agqxvdozsdwj6s7ojexuuqqtre.instabox.tech/",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "salfok",
+      "title": "Salfok - Brand & Creator Marketplace",
+      "description": "An Indonesian digital marketplace and affiliate platform connecting official brands with content creators, featuring multi-category product discovery, store storefronts, and bilingual navigation.",
+      "image": "/imgPortofolio/salfok_web.webp",
+      "techStack": [
+        "Next.js",
+        "MongoDB",
+        "Docker",
+        "Tailwind CSS",
+        "REST API"
+      ],
+      "projectUrl": "https://salfok.com/",
+      "github": null,
+      "featured": true
+    },
+    {
       "id": "aura-parfume",
       "title": "Aura Parfume - Brand Identity Web",
       "description": "An innovative fragrance marketing platform leveraging Contentful CMS for ultra-fast content management and WhatsApp integration for instant sales conversion. Built with a focus on deployment efficiency and modern digital content strategies.",

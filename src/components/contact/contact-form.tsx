@@ -12,10 +12,12 @@ import { toast } from "sonner";
 import { ContactDict } from "@/types/i18n";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 type SubmitStatus = "idle" | "loading" | "success" | "error";
 
 export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: string }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const [countdown, setCountdown] = useState(3);
   const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -136,8 +138,35 @@ export default function ContactForm({ dict, lang }: { dict: ContactDict; lang: s
     }
   };
 
+  if (!ready) {
+    return (
+      <section
+        id="contact"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="py-20 w-full px-10 relative overflow-hidden"
+      >
+        <div className="max-w-3xl mx-auto space-y-10">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-10 w-52" />
+          </div>
+          <div className="rounded-xl border border-border/60 bg-card/60 p-8 space-y-6 min-h-[400px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <Skeleton variant="card" className="h-12 w-full rounded-lg" />
+              <Skeleton variant="card" className="h-12 w-full rounded-lg" />
+            </div>
+            <Skeleton variant="card" className="h-12 w-full rounded-lg" />
+            <Skeleton variant="card" className="h-32 w-full rounded-lg" />
+            <Skeleton variant="pill" className="h-12 w-40 mx-auto" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="contact" className="py-20 w-full px-10 relative overflow-hidden">
+    <section id="contact" ref={sectionRef} className="py-20 w-full px-10 relative overflow-hidden">
       {/* Simplified background for performance */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -z-10" />
       <m.h2

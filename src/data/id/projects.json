@@ -6,6 +6,55 @@
   "showLess": "Tampilkan lebih sedikit",
   "items": [
     {
+      "id": "qifess",
+      "title": "QIFESS - ERP & Super App Enterprise",
+      "description": "Ekosistem ERP dan Super App terintegrasi untuk PT Qualita Indonesia yang menyatukan modul CRM, Field Service, Repair, Inventory, Procurement, HR, Product Hub, Technical Support, dan Document Management dalam satu workspace.",
+      "image": "/imgPortofolio/qifess_web.webp",
+      "techStack": [
+        "Next.js",
+        "React.js",
+        "Go (Golang)",
+        "PostgreSQL",
+        "Redis",
+        "MinIO"
+      ],
+      "projectUrl": "https://qifess.id",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "qualita-company-profile",
+      "title": "PT Qualita Indonesia - Profil Perusahaan",
+      "description": "Website profil perusahaan modern untuk PT Qualita Indonesia yang menampilkan layanan field engineering nasional, solusi perangkat lunak QIFESS dan IoT, katalog produk interaktif, serta portal karier.",
+      "image": "/imgPortofolio/qualita_web.webp",
+      "techStack": [
+        "Astro",
+        "React.js",
+        "Tailwind CSS",
+        "MDX",
+        "Vercel"
+      ],
+      "projectUrl": "https://3456-agqxvdozsdwj6s7ojexuuqqtre.instabox.tech/",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "salfok",
+      "title": "Salfok - Marketplace Brand & Kreator",
+      "description": "Platform marketplace digital dan afiliasi di Indonesia yang menghubungkan brand resmi dengan kreator konten, dilengkapi penjelajahan produk multi-kategori, etalase toko, dan navigasi dwibahasa.",
+      "image": "/imgPortofolio/salfok_web.webp",
+      "techStack": [
+        "Next.js",
+        "MongoDB",
+        "Docker",
+        "Tailwind CSS",
+        "REST API"
+      ],
+      "projectUrl": "https://salfok.com/",
+      "github": null,
+      "featured": true
+    },
+    {
       "id": "aura-parfume",
       "title": "Aura Parfume - Brand Identity Web",
       "description": "Platform pemasaran parfum inovatif yang memanfaatkan Contentful CMS untuk manajemen konten ultra-cepat dan integrasi WhatsApp untuk konversi penjualan instan. Dibangun dengan fokus pada efisiensi deploy dan strategi konten digital modern.",

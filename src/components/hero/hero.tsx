@@ -5,6 +5,7 @@ import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { whenMotionEnabled } from "@/lib/motion";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 import { HeroDict } from "@/types/i18n";
 import { m } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
@@ -54,6 +55,7 @@ type CvMenuItem = {
 };
 
 export default function Hero({ dict }: { dict: HeroDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>({ revealOnView: false });
   const motionEnabled = useMotionEnabled();
   const isMobile = useIsMobile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -151,6 +153,39 @@ export default function Hero({ dict }: { dict: HeroDict }) {
       clearCloseSubmenuTimeout();
     };
   }, [clearCloseMenuTimeout, clearCloseSubmenuTimeout, closeCvMenu]);
+
+  if (!ready) {
+    return (
+      <section
+        ref={sectionRef}
+        id="home"
+        aria-label="Loading hero"
+        className="relative z-30 w-full py-24 lg:py-28"
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 md:grid-cols-[22.5rem_1fr]">
+          <Skeleton
+            variant="card"
+            className="mx-auto mt-8 h-105 w-full max-w-100 rounded-3xl md:mt-0"
+          />
+          <div className="space-y-6 rounded-[2rem] border border-border/60 bg-card/70 p-8 shadow-sm">
+            <Skeleton variant="pill" className="h-6 w-48" />
+            <div className="space-y-3">
+              <Skeleton variant="title" className="h-12 w-full max-w-xl" />
+              <Skeleton variant="title" className="h-12 w-3/4 max-w-md" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton variant="text" className="h-5 w-full max-w-xl" />
+              <Skeleton variant="text" className="h-5 w-4/5 max-w-lg" />
+            </div>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Skeleton className="h-10 w-full rounded-lg sm:w-36" />
+              <Skeleton className="h-10 w-full rounded-lg sm:w-36" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="home" className="relative z-30 w-full py-24 lg:py-28">
