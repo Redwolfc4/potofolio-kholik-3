@@ -14,7 +14,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
  * Next.js hot-reload / Fast-Refresh client injects scripts that cannot
  * carry nonces.
  */
-function buildCsp(): string {
+function buildCsp(nonce: string): string {
   const remoteHostsValue = [
     "cdn.jsdelivr.net",
     "dicoding-web-img.sgp1.cdn.digitaloceanspaces.com",
@@ -38,7 +38,7 @@ function buildCsp(): string {
 
   const scriptSrc = isDevelopment
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
-    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' ${remoteHostsValue}`;
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
 
   const directives = [
     "default-src 'self'",
@@ -50,7 +50,7 @@ function buildCsp(): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${remoteHostsValue}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${remoteHostsValue} https:${isDevelopment ? " ws:" : ""}`,
+    `connect-src 'self' ${remoteHostsValue}${isDevelopment ? " ws:" : ""}`,
     `media-src 'self' data: blob: ${remoteHostsValue}`,
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -61,8 +61,9 @@ function buildCsp(): string {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
-  const csp = buildCsp();
+  const csp = buildCsp(nonce);
 
   // Detect locale for header injection
   let locale: Locale = defaultLocale;
@@ -73,6 +74,7 @@ export function middleware(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-locale", locale);
+  requestHeaders.set("x-nonce", nonce);
 
   // Security Block: Explicitly prevent access to sensitive files
   // and redirect them to a path that will trigger our custom 404

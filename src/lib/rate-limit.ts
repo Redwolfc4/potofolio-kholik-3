@@ -10,12 +10,19 @@ type RateLimitResult = {
   count: number;
   limit: number;
   remaining: number;
+  degraded?: boolean;
 };
 
-// In-memory fallback for environments without Redis (e.g., serverless or local dev)
+// Bounded in-memory fallback for local dev or emergency circuit-breaker window
 const memoryBuckets = new Map<string, { count: number; expiresAt: number }>();
+const CIRCUIT_BREAKER_COOLDOWN_MS = 30_000;
+let redisCircuitOpenUntil = 0;
 
-function memoryRateLimit(key: string, options: RateLimitOptions): RateLimitResult {
+function memoryRateLimit(
+  key: string,
+  options: RateLimitOptions,
+  degraded: boolean = false,
+): RateLimitResult {
   const now = Date.now();
   const bucket = Math.floor(now / options.windowMs);
   const bucketKey = `${key}:${bucket}`;
@@ -40,18 +47,61 @@ function memoryRateLimit(key: string, options: RateLimitOptions): RateLimitResul
     count,
     limit: options.limit,
     remaining: Math.max(0, options.limit - count),
+    ...(degraded ? { degraded: true } : {}),
   };
 }
 
+function handleRedisFailure(
+  key: string,
+  options: RateLimitOptions,
+  reason: unknown,
+): RateLimitResult {
+  const now = Date.now();
+  if (now >= redisCircuitOpenUntil) {
+    console.error("Distributed rate-limiter degraded (Redis unavailable):", {
+      keyPrefix: key.slice(0, 16),
+      reason: reason instanceof Error ? reason.message : String(reason),
+    });
+  }
+  redisCircuitOpenUntil = now + CIRCUIT_BREAKER_COOLDOWN_MS;
+
+  // Fail-closed in production when explicitly configured; otherwise enforce a tight
+  // emergency per-instance cap so Redis outages cannot be used to bypass limits.
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.CONTACT_RATE_LIMIT_FAIL_CLOSED === "true"
+  ) {
+    return {
+      success: false,
+      count: options.limit + 1,
+      limit: options.limit,
+      remaining: 0,
+      degraded: true,
+    };
+  }
+
+  const emergencyLimit = Math.max(1, Math.min(2, Math.floor(options.limit / 5)));
+  return memoryRateLimit(key, { ...options, limit: emergencyLimit }, true);
+}
+
 /**
- * Fixed Window Rate Limiter using Redis with automatic in-memory fallback.
+ * Fixed Window Rate Limiter using Redis with circuit-breaker & tight degraded fallback.
  */
 export async function rateLimit(
   key: string,
-  options: RateLimitOptions = { limit: 10, windowMs: 60 * 1000 }
+  options: RateLimitOptions = { limit: 10, windowMs: 60 * 1000 },
 ): Promise<RateLimitResult> {
   if (!redis) {
+    if (process.env.NODE_ENV === "production") {
+      // Without Redis in production, enforce a conservative per-instance limit
+      const conservativeLimit = Math.max(1, Math.min(options.limit, 5));
+      return memoryRateLimit(key, { ...options, limit: conservativeLimit }, true);
+    }
     return memoryRateLimit(key, options);
+  }
+
+  if (Date.now() < redisCircuitOpenUntil) {
+    return handleRedisFailure(key, options, "Redis circuit-breaker open");
   }
 
   const currentMinute = Math.floor(Date.now() / options.windowMs);
@@ -70,7 +120,7 @@ export async function rateLimit(
 
     const [incrError, incrValue] = result?.[0] ?? [];
     if (incrError || typeof incrValue !== "number") {
-      return memoryRateLimit(key, options);
+      return handleRedisFailure(key, options, incrError ?? "Invalid Redis incr response");
     }
 
     return {
@@ -80,10 +130,6 @@ export async function rateLimit(
       remaining: Math.max(0, options.limit - incrValue),
     };
   } catch (error) {
-    console.warn(
-      "Redis rate-limit unavailable, falling back to memory:",
-      error instanceof Error ? error.message : error
-    );
-    return memoryRateLimit(key, options);
+    return handleRedisFailure(key, options, error);
   }
 }

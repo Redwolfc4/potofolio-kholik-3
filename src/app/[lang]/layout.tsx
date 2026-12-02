@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
 import MotionProvider from "@/components/motion-provider";
@@ -103,7 +104,20 @@ export default async function RootLayout({
   }
 
   const dict = await getDictionary(lang, "common");
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const baseUrl = "https://salahudinkholikprasetyono.netlify.app";
+  const structuredDataJson = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Salahudin Kholik Prasetyono",
+    jobTitle: "Frontend Developer",
+    email: "salahudinkoliq10@gmail.com",
+    url: baseUrl,
+    sameAs: [
+      "https://github.com/Redwolfc4/",
+      "https://www.linkedin.com/in/salahudin-kholik-prasetyono",
+    ],
+  }).replace(/</g, "\\u003c");
 
   return (
     <ThemeProvider
@@ -116,19 +130,9 @@ export default async function RootLayout({
           <MotionProvider>
             <script
               type="application/ld+json"
+              nonce={nonce}
               dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
-                  "@context": "https://schema.org",
-                  "@type": "Person",
-                  name: "Salahudin Kholik Prasetyono",
-                  jobTitle: "Frontend Developer",
-                  email: "salahudinkoliq10@gmail.com",
-                  url: baseUrl,
-                  sameAs: [
-                    "https://github.com/Redwolfc4/",
-                    "https://www.linkedin.com/in/salahudin-kholik-prasetyono",
-                  ],
-                }),
+                __html: structuredDataJson,
               }}
             />
             <SiteHeader lang={lang} dict={dict.header} />

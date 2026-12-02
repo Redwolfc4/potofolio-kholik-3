@@ -8,6 +8,21 @@ import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
 import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
+function renderFormattedSkills(skills: string) {
+  const parts = skills.split(/(<strong>.*?<\/strong>)/g);
+  return parts.map((part, index) => {
+    const match = /^<strong>(.*)<\/strong>$/.exec(part);
+    if (match) {
+      return (
+        <strong key={index} className="text-foreground font-semibold">
+          {match[1]}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
 export default function Education({ dict }: { dict: EducationDict }) {
   const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
@@ -111,10 +126,9 @@ export default function Education({ dict }: { dict: EducationDict }) {
                 {edu.skills && (
                   <div className="mb-6">
                     <strong className="text-sm text-foreground block mb-2">{dict.skillsLabel || "Skills"}:</strong>
-                    <p
-                      className="text-start text-sm text-muted-foreground leading-relaxed [&>strong]:text-foreground [&>strong]:font-semibold"
-                      dangerouslySetInnerHTML={{ __html: edu.skills }}
-                    />
+                    <p className="text-start text-sm text-muted-foreground leading-relaxed">
+                      {renderFormattedSkills(edu.skills)}
+                    </p>
                   </div>
                 )}
 
