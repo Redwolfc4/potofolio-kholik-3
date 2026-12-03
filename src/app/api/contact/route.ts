@@ -8,7 +8,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getContactEnv } from "@/lib/server-env";
 import { Locale } from "@/types/i18n";
 
-const MAX_BODY_BYTES = 16 * 1024; // 16 KB
+const MAX_BODY_BYTES = 16 * 1024; // 16 KiB
 const HEADER_CONTROL_CHARS = /[\r\n\0]/;
 const UNSAFE_EMAIL_SYNTAX = /[\r\n\0<>()[\]\\,;:\s"]/;
 
@@ -74,13 +74,20 @@ function normalizeIp(candidate: string | null | undefined): string | null {
 }
 
 function extractClientIp(req: Request): string {
-  // Prefer trusted platform/proxy single-IP headers over spoofable leftmost XFF
-  const trustedSingleIp =
-    normalizeIp(req.headers.get("x-nf-client-connection-ip")) ??
-    normalizeIp(req.headers.get("cf-connecting-ip")) ??
-    normalizeIp(req.headers.get("x-real-ip"));
-  if (trustedSingleIp) {
-    return trustedSingleIp;
+  // Only trust single-IP proxy headers when explicitly running behind that platform/proxy
+  if (process.env.NETLIFY === "true") {
+    const netlifyIp = normalizeIp(req.headers.get("x-nf-client-connection-ip"));
+    if (netlifyIp) return netlifyIp;
+  }
+
+  if (process.env.TRUST_CF_HEADER === "true") {
+    const cfIp = normalizeIp(req.headers.get("cf-connecting-ip"));
+    if (cfIp) return cfIp;
+  }
+
+  if (process.env.TRUST_X_REAL_IP === "true") {
+    const realIp = normalizeIp(req.headers.get("x-real-ip"));
+    if (realIp) return realIp;
   }
 
   const forwardedFor = req.headers.get("x-forwarded-for");
@@ -99,6 +106,11 @@ function extractClientIp(req: Request): string {
 }
 
 function isSameOriginAllowed(req: Request): boolean {
+  const secFetchSite = req.headers.get("sec-fetch-site");
+  if (secFetchSite === "cross-site") {
+    return false;
+  }
+
   const origin = req.headers.get("origin");
   if (!origin) return true;
   try {
@@ -108,6 +120,48 @@ function isSameOriginAllowed(req: Request): boolean {
   } catch {
     return false;
   }
+}
+
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super("Payload too large");
+  }
+}
+
+async function readBodyWithLimit(req: Request, maxBytes: number): Promise<string> {
+  if (!req.body) {
+    return "";
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel("Payload too large");
+        throw new PayloadTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder("utf-8", { fatal: false }).decode(combined);
 }
 
 export async function POST(req: Request) {
@@ -135,18 +189,30 @@ export async function POST(req: Request) {
       }
     }
 
-    let rawBody: string;
-    try {
-      rawBody = await req.text();
-    } catch {
-      return buildResponse(req, requestId, 400, common.errors.validation, {
-        error: "Unable to read request body",
+    // Apply per-IP and global burst rate limits before buffering/parsing body
+    const ip = extractClientIp(req);
+    const [ipLimitResult, globalLimitResult] = await Promise.all([
+      rateLimit(`ip:${ip}`, { limit: 10, windowMs: 60 * 1000 }),
+      rateLimit("global:contact", { limit: 60, windowMs: 60 * 1000 }),
+    ]);
+
+    if (!ipLimitResult.success || !globalLimitResult.success) {
+      return buildResponse(req, requestId, 429, "Too Many Requests", {
+        error: "Rate limit exceeded. Please try again later.",
       });
     }
 
-    if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
-      return buildResponse(req, requestId, 413, common.errors.validation, {
-        error: "Payload too large",
+    let rawBody: string;
+    try {
+      rawBody = await readBodyWithLimit(req, MAX_BODY_BYTES);
+    } catch (readError) {
+      if (readError instanceof PayloadTooLargeError) {
+        return buildResponse(req, requestId, 413, common.errors.validation, {
+          error: "Payload too large",
+        });
+      }
+      return buildResponse(req, requestId, 400, common.errors.validation, {
+        error: "Unable to read request body",
       });
     }
 
@@ -167,15 +233,6 @@ export async function POST(req: Request) {
     }
 
     const { name, email, subject, message } = parsed.data;
-
-    const ip = extractClientIp(req);
-    const rateLimitResult = await rateLimit(ip, { limit: 10, windowMs: 60 * 1000 });
-
-    if (!rateLimitResult.success) {
-      return buildResponse(req, requestId, 429, "Too Many Requests", {
-        error: "Rate limit exceeded. Please try again later.",
-      });
-    }
 
     let contactEnv;
     try {

@@ -30,14 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
-.env
-.env.local
-.env.*.local
-.env.dev
-.env.*.dev
-.env.prod
-.env.*.prod
+# env files (deny-by-default, allow only non-secret template)
+.env*
+!.env.example
 
 # vercel
 .vercel
