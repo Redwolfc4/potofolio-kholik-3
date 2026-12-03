@@ -1,4 +1,4 @@
-import NotFoundPage from "@/components/not-found-page";
+import NotFoundPage from "@/components/not-found/not-found-page";
 import { getDictionary } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { Locale } from "@/types/i18n";
