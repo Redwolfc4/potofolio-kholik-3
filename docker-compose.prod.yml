@@ -8,6 +8,7 @@ services:
     command: redis-server --appendonly yes
 
   portfolio:
+    image: potofolio-kholik:${IMAGE_TAG:-prod}
     container_name: portfolio-kholik-prod
     build:
       context: .
