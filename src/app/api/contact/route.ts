@@ -262,25 +262,57 @@ export async function POST(req: Request) {
     }
 
     const emailParams = { name, email, subject, message, timestamp, requestId };
+    const fullSubject = `[Portfolio] ${subject}`;
+    const textBody = buildContactEmailText(emailParams);
+    const htmlBody = buildContactEmailHtml(emailParams);
 
-    const transporter = nodemailer.createTransport({
-      host: contactEnv.SMTP_HOST,
-      port: contactEnv.SMTP_PORT,
-      secure: contactEnv.SMTP_PORT === 465,
-      auth: {
-        user: contactEnv.SMTP_USER,
-        pass: contactEnv.SMTP_PASS,
-      },
-    });
+    if (contactEnv.RESEND_API_KEY) {
+      const configuredFrom = contactEnv.RESEND_FROM ?? "onboarding@resend.dev";
+      const addressMatch = /<([^>]+)>/.exec(configuredFrom);
+      const fromAddress = (addressMatch ? addressMatch[1] : configuredFrom).trim();
+      const safeSenderName = name.replace(/[<>"]/g, "").trim() || "Portfolio Visitor";
 
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${contactEnv.SMTP_USER}>`,
-      to: contactEnv.CONTACT_EMAIL,
-      replyTo: email,
-      subject: `[Portfolio] ${subject}`,
-      text: buildContactEmailText(emailParams),
-      html: buildContactEmailHtml(emailParams),
-    });
+      const resendResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${contactEnv.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: `${safeSenderName} <${fromAddress}>`,
+          to: [contactEnv.CONTACT_EMAIL],
+          reply_to: email,
+          subject: fullSubject,
+          text: textBody,
+          html: htmlBody,
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (!resendResponse.ok) {
+        const errorDetail = await resendResponse.text().catch(() => "");
+        throw new Error(`Resend API error (${resendResponse.status}): ${errorDetail}`);
+      }
+    } else {
+      const transporter = nodemailer.createTransport({
+        host: contactEnv.SMTP_HOST!,
+        port: contactEnv.SMTP_PORT!,
+        secure: contactEnv.SMTP_PORT === 465,
+        auth: {
+          user: contactEnv.SMTP_USER!,
+          pass: contactEnv.SMTP_PASS!,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"Portfolio Contact" <${contactEnv.SMTP_USER}>`,
+        to: contactEnv.CONTACT_EMAIL,
+        replyTo: email,
+        subject: fullSubject,
+        text: textBody,
+        html: htmlBody,
+      });
+    }
 
     return buildResponse(req, requestId, 200, common.contact.success.title);
   } catch (error) {
