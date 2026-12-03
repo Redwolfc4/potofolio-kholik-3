@@ -114,9 +114,23 @@ function isSameOriginAllowed(req: Request): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return true;
   try {
-    const requestUrl = new URL(req.url);
     const originUrl = new URL(origin);
-    return originUrl.origin === requestUrl.origin;
+    const requestUrl = new URL(req.url);
+    if (originUrl.origin === requestUrl.origin) {
+      return true;
+    }
+
+    // Behind reverse proxies (Cloudflare Tunnel, Instabox, Netlify), req.url
+    // may reflect the internal bind address while Host/X-Forwarded-Host holds the public host.
+    const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const hostHeader = req.headers.get("host")?.trim();
+    const allowedHosts = new Set(
+      [forwardedHost, hostHeader, requestUrl.host].filter(
+        (host): host is string => Boolean(host),
+      ),
+    );
+
+    return allowedHosts.has(originUrl.host);
   } catch {
     return false;
   }
