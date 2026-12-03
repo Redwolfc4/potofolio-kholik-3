@@ -261,7 +261,15 @@ export async function POST(req: Request) {
       });
     }
 
-    const emailParams = { name, email, subject, message, timestamp, requestId };
+    const configuredSiteUrl = process.env.SITE_URL?.trim() || process.env.URL?.trim();
+    const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+    const hostHeader = req.headers.get("host")?.trim();
+    const derivedHost = forwardedHost || hostHeader;
+    const siteUrl =
+      configuredSiteUrl || (derivedHost ? `${forwardedProto}://${derivedHost}` : undefined);
+
+    const emailParams = { name, email, subject, message, timestamp, requestId, siteUrl };
     const fullSubject = `[Portfolio] ${subject}`;
     const textBody = buildContactEmailText(emailParams);
     const htmlBody = buildContactEmailHtml(emailParams);

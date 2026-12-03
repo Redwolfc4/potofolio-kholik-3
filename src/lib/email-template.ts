@@ -10,10 +10,32 @@ interface EmailTemplateParams {
   message: string;
   timestamp: string;
   requestId: string;
+  siteUrl?: string;
+}
+
+const DEFAULT_SITE_URL = "https://salahudinkholikprasetyono.my.id";
+
+function resolveSiteUrl(rawUrl?: string): { href: string; host: string } {
+  const candidate =
+    rawUrl?.trim() ||
+    process.env.SITE_URL?.trim() ||
+    process.env.URL?.trim() ||
+    DEFAULT_SITE_URL;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return { href: parsed.origin, host: parsed.host };
+    }
+  } catch {
+    // Fall back to default URL when SITE_URL is malformed
+  }
+  const fallback = new URL(DEFAULT_SITE_URL);
+  return { href: fallback.origin, host: fallback.host };
 }
 
 export function buildContactEmailHtml(params: EmailTemplateParams): string {
-  const { name, email, subject, message, timestamp, requestId } = params;
+  const { name, email, subject, message, timestamp, requestId, siteUrl } = params;
+  const { href: siteHref, host: siteHost } = resolveSiteUrl(siteUrl);
 
   const formattedDate = new Date(timestamp).toLocaleDateString("en-US", {
     weekday: "long",
@@ -185,7 +207,7 @@ export function buildContactEmailHtml(params: EmailTemplateParams): string {
             <td style="background-color:#13110f; padding:24px 40px; text-align:center;">
               <p style="margin:0 0 8px 0; font-size:12px; color:#6b5f50;">
                 Sent from your portfolio at
-                <a href="https://salahudinkholikprasetyono.netlify.app" style="color:#C8A55C; text-decoration:none;">salahudinkholikprasetyono.netlify.app</a>
+                <a href="${escapeHtml(siteHref)}" style="color:#C8A55C; text-decoration:none;">${escapeHtml(siteHost)}</a>
               </p>
               <p style="margin:0; font-size:11px; color:#4a4038;">
                 &copy; ${new Date().getFullYear()} Salahudin Kholik Prasetyono. All rights reserved.
@@ -214,7 +236,8 @@ export function buildContactEmailHtml(params: EmailTemplateParams): string {
  * Plain-text fallback for email clients that don't support HTML.
  */
 export function buildContactEmailText(params: EmailTemplateParams): string {
-  const { name, email, subject, message, timestamp, requestId } = params;
+  const { name, email, subject, message, timestamp, requestId, siteUrl } = params;
+  const { host: siteHost } = resolveSiteUrl(siteUrl);
 
   return [
     "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
@@ -235,7 +258,7 @@ export function buildContactEmailText(params: EmailTemplateParams): string {
     `Received: ${new Date(timestamp).toLocaleString()}`,
     `ID: ${requestId.slice(0, 8)}`,
     "",
-    "— salahudinkholikprasetyono.netlify.app",
+    `— ${siteHost}`,
   ].join("\n");
 }
 
