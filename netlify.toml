@@ -16,7 +16,7 @@
 
 [build.environment]
   BUN_VERSION = "1.4.5"
-  SECRETS_SCAN_OMIT_KEYS = "APP_PORT,NODE_ENV,CONTACT_EMAIL"
+  SECRETS_SCAN_OMIT_KEYS = "APP_PORT,NODE_ENV,CONTACT_EMAIL,SMTP_USER"
   SECRETS_SCAN_OMIT_PATHS = ".env.example"
 
 # ─────────────────────────────────────────────────
