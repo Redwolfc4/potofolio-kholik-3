@@ -84,6 +84,43 @@ function handleRedisFailure(
   return memoryRateLimit(key, { ...options, limit: emergencyLimit }, true);
 }
 
+async function ensureRedisReady(timeoutMs: number = 1500): Promise<void> {
+  if (!redis) return;
+  if (redis.status === "ready") return;
+
+  if (redis.status === "wait") {
+    await redis.connect();
+  }
+
+  const statusAfterConnect: string = redis.status;
+  if (statusAfterConnect === "ready") return;
+
+  await new Promise<void>((resolve, reject) => {
+    const client = redis!;
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(`Redis ready timeout (status=${client.status})`));
+    }, timeoutMs);
+
+    const onReady = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = (err: Error) => {
+      cleanup();
+      reject(err);
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      client.off("ready", onReady);
+      client.off("error", onError);
+    };
+
+    client.once("ready", onReady);
+    client.once("error", onError);
+  });
+}
+
 /**
  * Fixed Window Rate Limiter using Redis with circuit-breaker & tight degraded fallback.
  */
@@ -108,9 +145,7 @@ export async function rateLimit(
   const redisKey = `rate-limit:${key}:${currentMinute}`;
 
   try {
-    if (redis.status === "wait") {
-      await redis.connect();
-    }
+    await ensureRedisReady();
 
     const result = await redis
       .multi()
