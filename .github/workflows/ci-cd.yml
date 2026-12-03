@@ -111,3 +111,4 @@ jobs:
             echo 'Production health check failed';
             docker logs portfolio-kholik-prod --tail 30;
             exit 1"
+
