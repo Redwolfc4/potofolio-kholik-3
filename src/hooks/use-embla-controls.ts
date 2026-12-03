@@ -170,10 +170,10 @@ export function useEmblaControls(
       }
     };
 
-    target.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
 
     return () => {
-      target.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("wheel", onWheel, { capture: true });
     };
   }, [emblaApi, isMobile]);
 
