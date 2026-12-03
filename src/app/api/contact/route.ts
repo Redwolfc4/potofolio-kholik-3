@@ -267,9 +267,6 @@ export async function POST(req: Request) {
     const htmlBody = buildContactEmailHtml(emailParams);
 
     if (contactEnv.RESEND_API_KEY) {
-      const configuredFrom = contactEnv.RESEND_FROM ?? "onboarding@resend.dev";
-      const addressMatch = /<([^>]+)>/.exec(configuredFrom);
-      const fromAddress = (addressMatch ? addressMatch[1] : configuredFrom).trim();
       const safeSenderName = name.replace(/[<>"]/g, "").trim() || "Portfolio Visitor";
 
       const resendResponse = await fetch("https://api.resend.com/emails", {
@@ -279,7 +276,7 @@ export async function POST(req: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: `${safeSenderName} <${fromAddress}>`,
+          from: `${safeSenderName} <onboarding@resend.dev>`,
           to: [contactEnv.CONTACT_EMAIL],
           reply_to: email,
           subject: fullSubject,

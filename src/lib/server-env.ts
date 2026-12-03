@@ -5,7 +5,6 @@ const contactEnvSchema = z
   .object({
     CONTACT_EMAIL: z.string().email(),
     RESEND_API_KEY: z.string().min(1).optional(),
-    RESEND_FROM: z.string().min(1).optional(),
     SMTP_HOST: z.string().min(1).optional(),
     SMTP_PORT: z.coerce.number().int().positive().optional(),
     SMTP_USER: z.string().min(1).optional(),
@@ -31,7 +30,6 @@ export function getContactEnv(): ContactEnv {
   return contactEnvSchema.parse({
     CONTACT_EMAIL: process.env.CONTACT_EMAIL,
     RESEND_API_KEY: optionalNonEmpty(process.env.RESEND_API_KEY),
-    RESEND_FROM: optionalNonEmpty(process.env.RESEND_FROM),
     SMTP_HOST: optionalNonEmpty(process.env.SMTP_HOST),
     SMTP_PORT: optionalNonEmpty(process.env.SMTP_PORT) ?? "587",
     SMTP_USER: optionalNonEmpty(process.env.SMTP_USER),
