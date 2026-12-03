@@ -75,6 +75,7 @@ export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-locale", locale);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
 
   // Security Block: Explicitly prevent access to sensitive files
   // and redirect them to a path that will trigger our custom 404
