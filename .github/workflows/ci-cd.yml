@@ -69,12 +69,17 @@ jobs:
 
       - name: Sync source & deploy Docker Compose
         env:
-          INSTABOX_SSH_HOST: ${{ secrets.INSTABOX_SSH_HOST }}
-          INSTABOX_SSH_PORT: ${{ secrets.INSTABOX_SSH_PORT || '2222' }}
-          INSTABOX_SSH_USER: ${{ secrets.INSTABOX_SSH_USER }}
+          RAW_SSH_HOST: ${{ secrets.INSTABOX_SSH_HOST }}
+          RAW_SSH_PORT: ${{ secrets.INSTABOX_SSH_PORT || '2222' }}
+          RAW_SSH_USER: ${{ secrets.INSTABOX_SSH_USER }}
           APP_PORT: ${{ vars.APP_PORT || '3001' }}
           REMOTE_DIR: /data/workspace/potofolio-kholik-3
         run: |
+          SSH_HOST="$(printf '%s' "$RAW_SSH_HOST" | tr -d '[:space:]')"
+          SSH_HOST="${SSH_HOST##*@}"
+          SSH_USER="$(printf '%s' "$RAW_SSH_USER" | tr -d '[:space:]')"
+          SSH_PORT="$(printf '%s' "$RAW_SSH_PORT" | tr -d '[:space:]')"
+
           tar \
             --exclude='.git' \
             --exclude='node_modules' \
@@ -85,22 +90,27 @@ jobs:
             -czf - . | ssh \
               -o StrictHostKeyChecking=accept-new \
               -o ConnectTimeout=20 \
-              -p "$INSTABOX_SSH_PORT" \
-              "${INSTABOX_SSH_USER}@${INSTABOX_SSH_HOST}" \
+              -p "$SSH_PORT" \
+              "${SSH_USER}@${SSH_HOST}" \
               "mkdir -p '$REMOTE_DIR' && tar -xzf - -C '$REMOTE_DIR' && cd '$REMOTE_DIR' && APP_PORT='$APP_PORT' docker compose -f docker-compose.prod.yml up -d --build"
 
       - name: Smoke-check production endpoint
         env:
-          INSTABOX_SSH_HOST: ${{ secrets.INSTABOX_SSH_HOST }}
-          INSTABOX_SSH_PORT: ${{ secrets.INSTABOX_SSH_PORT || '2222' }}
-          INSTABOX_SSH_USER: ${{ secrets.INSTABOX_SSH_USER }}
+          RAW_SSH_HOST: ${{ secrets.INSTABOX_SSH_HOST }}
+          RAW_SSH_PORT: ${{ secrets.INSTABOX_SSH_PORT || '2222' }}
+          RAW_SSH_USER: ${{ secrets.INSTABOX_SSH_USER }}
           APP_PORT: ${{ vars.APP_PORT || '3001' }}
         run: |
+          SSH_HOST="$(printf '%s' "$RAW_SSH_HOST" | tr -d '[:space:]')"
+          SSH_HOST="${SSH_HOST##*@}"
+          SSH_USER="$(printf '%s' "$RAW_SSH_USER" | tr -d '[:space:]')"
+          SSH_PORT="$(printf '%s' "$RAW_SSH_PORT" | tr -d '[:space:]')"
+
           ssh \
             -o StrictHostKeyChecking=accept-new \
             -o ConnectTimeout=20 \
-            -p "$INSTABOX_SSH_PORT" \
-            "${INSTABOX_SSH_USER}@${INSTABOX_SSH_HOST}" \
+            -p "$SSH_PORT" \
+            "${SSH_USER}@${SSH_HOST}" \
             "for i in \$(seq 1 15); do
               if curl -fsS -o /dev/null http://127.0.0.1:${APP_PORT}/en; then
                 echo 'Production container healthy (HTTP 200)';
