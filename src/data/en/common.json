@@ -6,12 +6,30 @@
   "header": {
     "logo": "Kholik",
     "nav": [
-      { "label": "Home", "href": "#home" },
-      { "label": "About", "href": "#about" },
-      { "label": "Tech Stack", "href": "#techstack" },
-      { "label": "Projects", "href": "#projects" },
-      { "label": "Experience", "href": "#experience" },
-      { "label": "Contact", "href": "#contact" }
+      {
+        "label": "Home",
+        "href": "#home"
+      },
+      {
+        "label": "About",
+        "href": "#about"
+      },
+      {
+        "label": "Tech Stack",
+        "href": "#techstack"
+      },
+      {
+        "label": "Projects",
+        "href": "#projects"
+      },
+      {
+        "label": "Experience",
+        "href": "#experience"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      }
     ]
   },
   "hero": {
@@ -19,7 +37,7 @@
     "name": "Salahudin Kholik Prasetyono",
     "description": "Frontend developer focused on building modern, animated, and accessible web experiences.",
     "image": {
-      "src": "/imgPortofolio/profile.jpg",
+      "src": "/imgPortofolio/profile.webp",
       "alt": "Portrait of Salahudin Kholik Prasetyono",
       "fallbackSrc": "/placeholders/avatar-fallback.svg"
     },
@@ -27,7 +45,6 @@
       "cv": {
         "label": "Check CV",
         "viewLabel": "View PDF",
-        "downloadLabel": "Download PDF",
         "image": {
           "label": "Image CV",
           "id": "Indonesian",
@@ -46,7 +63,7 @@
     "marquee": "Collaborative Brands"
   },
   "contact": {
-    "title": "Contact Us",
+    "title": "Contact Me",
     "name": "Name",
     "email": "Email",
     "subject": "Subject",

@@ -5,8 +5,10 @@ import { GraduationCap, Code2, ShieldCheck, Trophy, Terminal } from "lucide-reac
 import { AboutDict } from "@/types/i18n";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 export default function About({ dict }: { dict: AboutDict }) {
+  const { ref, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -28,6 +30,30 @@ export default function About({ dict }: { dict: AboutDict }) {
       },
     },
   };
+
+  if (!ready) {
+    return (
+      <section ref={ref} id="about" aria-label="Loading about" className="w-full py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <div className="mb-16 flex flex-col items-center space-y-4">
+            <Skeleton variant="pill" className="h-6 w-32" />
+            <Skeleton variant="title" className="h-10 w-full max-w-2xl" />
+            <Skeleton variant="pill" className="h-1.5 w-20" />
+          </div>
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+            <div className="flex flex-col gap-6 lg:col-span-7">
+              <Skeleton variant="card" className="h-56 w-full rounded-3xl" />
+              <Skeleton variant="card" className="h-44 w-full rounded-3xl" />
+            </div>
+            <div className="flex flex-col gap-6 lg:col-span-5">
+              <Skeleton variant="card" className="h-56 w-full rounded-3xl" />
+              <Skeleton variant="card" className="h-44 w-full rounded-3xl" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="about" className="w-full py-24 relative overflow-hidden">

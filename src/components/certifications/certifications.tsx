@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useSyncExternalStore, useEffect } from "react";
 import { m } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -8,10 +7,11 @@ import useEmblaCarousel from "embla-carousel-react";
 import { CertificationsDict } from "@/types/i18n";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useLongPressStore } from "@/stores/use-longpress-store";
-import { useHasMounted } from "@/hooks/use-has-mounted";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { EmblaNavButtons } from "@/components/ui/embla-nav-buttons";
+import { useEmblaControls } from "@/hooks/use-embla-controls";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 interface CertItemProps {
   cert: NonNullable<CertificationsDict["items"]>[number];
@@ -54,7 +54,7 @@ function CertItem({ cert, index, viewCredentialLabel }: CertItemProps) {
           width={800}
           height={1000}
           sizes="(max-width: 640px) 70vw, (max-width: 1024px) 288px, 320px"
-          className={`w-full h-full object-cover transition-transform duration-500 ${isActive ? "scale-105" : "md:group-hover:scale-105"}`}
+          className={`w-full h-full object-contain p-6 transition-transform duration-500 ${isActive ? "scale-105" : "md:group-hover:scale-105"}`}
         />
         <div className={`absolute inset-0 bg-background/95 transition-opacity duration-300 ${showDetails ? "opacity-100" : "opacity-0 md:group-hover:opacity-100"}`}>
           <div className="p-5 h-full flex flex-col justify-between overflow-y-auto scrollbar-hide">
@@ -96,88 +96,41 @@ export default function CertGrid({ dict }: { dict: CertificationsDict }) {
     containScroll: "trimSnaps",
   });
 
-  const mounted = useHasMounted();
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
+  const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi, isMobile);
 
-  const prevBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => { };
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollPrev() : true),
-    () => true
-  );
-
-  const nextBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => { };
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollNext() : true),
-    () => true
-  );
-
-  useEffect(() => {
-    if (isMobile) return;
-    if (!emblaApi) return;
-    const viewport = emblaApi.rootNode();
-    const container = viewport.parentElement;
-    if (!container) return;
-
-    let isScrolling = false;
-
-    const onWheel = (e: WheelEvent) => {
-      const isHorizontalScroll = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const isShiftScroll = e.shiftKey && Math.abs(e.deltaY) > 0;
-
-      if (isHorizontalScroll || isShiftScroll) {
-        if (isScrolling) {
-          e.preventDefault();
-          return;
-        }
-
-        const delta = isShiftScroll ? e.deltaY : e.deltaX;
-
-        if (Math.abs(delta) > 5) {
-          isScrolling = true;
-
-          if (delta > 0) {
-            if (emblaApi.canScrollNext()) emblaApi.scrollNext();
-          } else {
-            if (emblaApi.canScrollPrev()) emblaApi.scrollPrev();
-          }
-
-          setTimeout(() => {
-            isScrolling = false;
-          }, 300);
-
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    };
-
-    container.addEventListener("wheel", onWheel, { passive: false });
-    return () => container.removeEventListener("wheel", onWheel);
-  }, [emblaApi, isMobile]);
+  if (!ready) {
+    return (
+      <section
+        id="certifications"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="w-full relative overflow-hidden"
+      >
+        <div className="py-20 px-4 sm:px-10 max-w-7xl mx-auto space-y-12">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-10 w-64" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl border border-border/60 bg-card/50 space-y-4"
+              >
+                <Skeleton variant="card" className="aspect-[16/10] w-full rounded-xl" />
+                <Skeleton variant="text" className="h-6 w-4/5" />
+                <Skeleton variant="text" className="h-4 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section id="certifications" className="w-full relative overflow-hidden">
+    <section id="certifications" ref={sectionRef} className="w-full relative overflow-hidden">
       {/* Background Decorative Element – simplified for performance */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
         <div className="absolute -top-12 -right-12 w-60 h-60 bg-primary/5 rounded-full blur-3xl" />

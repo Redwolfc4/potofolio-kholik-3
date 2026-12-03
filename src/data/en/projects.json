@@ -6,10 +6,59 @@
   "showLess": "Show less",
   "items": [
     {
+      "id": "qifess",
+      "title": "QIFESS - Enterprise ERP & Super App",
+      "description": "An integrated enterprise ERP and Super App ecosystem for PT Qualita Indonesia, unifying CRM, Field Service, Repair, Inventory, Procurement, HR, Product Hub, Technical Support, and Document Management in a single workspace.",
+      "image": "/imgPortofolio/qifess_web.webp",
+      "techStack": [
+        "Next.js",
+        "React.js",
+        "Go (Golang)",
+        "PostgreSQL",
+        "Redis",
+        "MinIO"
+      ],
+      "projectUrl": "https://qifess.id",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "qualita-company-profile",
+      "title": "PT Qualita Indonesia - Company Profile",
+      "description": "A modern corporate profile website for PT Qualita Indonesia showcasing nationwide field engineering services, IoT and QIFESS software solutions, interactive product catalogs, and career portals.",
+      "image": "/imgPortofolio/qualita_web.webp",
+      "techStack": [
+        "Astro",
+        "React.js",
+        "Tailwind CSS",
+        "MDX",
+        "Vercel"
+      ],
+      "projectUrl": "https://3456-agqxvdozsdwj6s7ojexuuqqtre.instabox.tech/",
+      "github": null,
+      "featured": true
+    },
+    {
+      "id": "salfok",
+      "title": "Salfok - Brand & Creator Marketplace",
+      "description": "An Indonesian digital marketplace and affiliate platform connecting official brands with content creators, featuring multi-category product discovery, store storefronts, and bilingual navigation.",
+      "image": "/imgPortofolio/salfok_web.webp",
+      "techStack": [
+        "Next.js",
+        "MongoDB",
+        "Docker",
+        "Tailwind CSS",
+        "REST API"
+      ],
+      "projectUrl": "https://salfok.com/",
+      "github": null,
+      "featured": true
+    },
+    {
       "id": "aura-parfume",
       "title": "Aura Parfume - Brand Identity Web",
       "description": "An innovative fragrance marketing platform leveraging Contentful CMS for ultra-fast content management and WhatsApp integration for instant sales conversion. Built with a focus on deployment efficiency and modern digital content strategies.",
-      "image": "/imgPortofolio/aura_parfume.jpeg",
+      "image": "/imgPortofolio/aura_parfume.webp",
       "techStack": [
         "Next.js",
         "Contentful CMS",
@@ -24,7 +73,7 @@
       "id": "absensiku",
       "title": "AbsensiKu - Smart Workforce Management",
       "description": "A smart attendance management system designed to optimize team productivity. Featuring proactive notification systems, integrated task tracking, and direct user support to resolve operational bottlenecks in real-time.",
-      "image": "/imgPortofolio/absensiku_web.png",
+      "image": "/imgPortofolio/absensiku_web.webp",
       "techStack": [
         "React.js",
         "Vercel",
@@ -39,7 +88,7 @@
       "id": "nusantarago",
       "title": "Nusantara Go - ML-Powered Travel Discovery",
       "description": "An ML-powered tourism accelerator transforming how travelers discover Indonesia's natural beauty. Delivering personalized recommendations for hidden gems to support equitable national tourism growth.",
-      "image": "/imgPortofolio/nusantarago_web.png",
+      "image": "/imgPortofolio/nusantarago_web.webp",
       "techStack": [
         "Machine Learning",
         "React.js",
@@ -54,7 +103,7 @@
       "id": "notes-app-fundamental",
       "title": "Modern Notes Architecture",
       "description": "A deep dive into modern JavaScript scalability using Web Components and Shadow DOM. Building encapsulated note systems with high performance and reusable UI design patterns.",
-      "image": "/imgPortofolio/notes_app_fundamental.jpeg",
+      "image": "/imgPortofolio/notes_app_fundamental.webp",
       "techStack": [
         "Web Components",
         "Shadow DOM",
@@ -69,7 +118,7 @@
       "id": "bookshelf-app",
       "title": "Bookshelf Precision Manager",
       "description": "A high-precision digital library management system featuring Local Storage for serverless data persistence. Prioritizing user experience in organizing personal literature intuitively.",
-      "image": "/imgPortofolio/book_self_app.jpeg",
+      "image": "/imgPortofolio/book_self_app.webp",
       "techStack": [
         "JavaScript ES6",
         "Local Storage",
@@ -84,7 +133,7 @@
       "id": "animebook-project",
       "title": "AnimeBook Ecosystem",
       "description": "An interactive anime catalog blending dynamic visual design with responsive navigation. Achieving high quality standards aligned with the premium curriculum from Dicoding x DBS Foundation.",
-      "image": "/imgPortofolio/animebookProject.jpeg",
+      "image": "/imgPortofolio/animebookProject.webp",
       "techStack": [
         "HTML5",
         "CSS3",
@@ -99,7 +148,7 @@
       "id": "mebest-travel",
       "title": "MeBest Travel Integration",
       "description": "A collaborative platform bridging destination insights with integrated travel transactions. Designed to amplify exposure to Indonesia's cultural heritage through unified digital solutions.",
-      "image": "/imgPortofolio/me_best_travel.jpeg",
+      "image": "/imgPortofolio/me_best_travel.webp",
       "techStack": [
         "Web Development",
         "Team Collaboration",
@@ -114,7 +163,7 @@
       "id": "catatanku-react",
       "title": "Catatanku - React Evolution",
       "description": "The evolution of note management into a React.js architecture. Integrating dynamic routing (React Router) and advanced state management to deliver a seamless Single Page Application experience.",
-      "image": "/imgPortofolio/catatanku_react.jpeg",
+      "image": "/imgPortofolio/catatanku_react.webp",
       "techStack": [
         "React.js",
         "React Router DOM",

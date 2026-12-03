@@ -6,12 +6,64 @@ import { EducationDict, EducationItem, EducationMedia } from "@/types/i18n";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
+
+function renderFormattedSkills(skills: string) {
+  const parts = skills.split(/(<strong>.*?<\/strong>)/g);
+  return parts.map((part, index) => {
+    const match = /^<strong>(.*)<\/strong>$/.exec(part);
+    if (match) {
+      return (
+        <strong key={index} className="text-foreground font-semibold">
+          {match[1]}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
 
 export default function Education({ dict }: { dict: EducationDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const education = dict.items;
+
+  if (!ready) {
+    return (
+      <section
+        id="education"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="py-20 px-10 w-full relative overflow-hidden"
+      >
+        <div className="max-w-5xl mx-auto space-y-12">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-10 w-56" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {Array.from({ length: 2 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl border border-border/60 bg-card/50 flex gap-5"
+              >
+                <Skeleton variant="card" className="w-16 h-16 shrink-0 rounded-xl" />
+                <div className="flex-1 space-y-3">
+                  <Skeleton variant="title" className="h-6 w-3/4" />
+                  <Skeleton variant="text" className="h-4 w-1/2" />
+                  <Skeleton variant="text" className="h-4 w-full" />
+                  <Skeleton variant="text" className="h-4 w-4/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="education" className="py-20 px-10 w-full relative overflow-hidden">
+    <section id="education" ref={sectionRef} className="py-20 px-10 w-full relative overflow-hidden">
       {/* Simplified background for performance */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -z-10" />
       <m.h2
@@ -74,10 +126,9 @@ export default function Education({ dict }: { dict: EducationDict }) {
                 {edu.skills && (
                   <div className="mb-6">
                     <strong className="text-sm text-foreground block mb-2">{dict.skillsLabel || "Skills"}:</strong>
-                    <p
-                      className="text-start text-sm text-muted-foreground leading-relaxed [&>strong]:text-foreground [&>strong]:font-semibold"
-                      dangerouslySetInnerHTML={{ __html: edu.skills }}
-                    />
+                    <p className="text-start text-sm text-muted-foreground leading-relaxed">
+                      {renderFormattedSkills(edu.skills)}
+                    </p>
                   </div>
                 )}
 

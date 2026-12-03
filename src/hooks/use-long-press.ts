@@ -16,8 +16,11 @@ export function useLongPress(
   id: string | number,
   containerClass: string
 ) {
-  const { activeSection, activeId, setActive, clear } = useLongPressStore();
-  const isActive = activeSection === section && activeId === id;
+  const isActive = useLongPressStore(
+    (state) => state.activeSection === section && state.activeId === id
+  );
+  const setActive = useLongPressStore((state) => state.setActive);
+  const clear = useLongPressStore((state) => state.clear);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);

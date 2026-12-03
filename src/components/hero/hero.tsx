@@ -5,10 +5,11 @@ import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { whenMotionEnabled } from "@/lib/motion";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 import { HeroDict } from "@/types/i18n";
 import { m } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
-import { ChevronDown, ChevronRight, Download, FileImage, FileText } from "lucide-react";
+import { ChevronDown, ChevronRight, FileImage, FileText } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -45,7 +46,6 @@ type CvMenuOption = {
   href: string;
   label: string;
   viewLabel: string;
-  downloadLabel: string;
 };
 
 type CvMenuItem = {
@@ -55,6 +55,7 @@ type CvMenuItem = {
 };
 
 export default function Hero({ dict }: { dict: HeroDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>({ revealOnView: false });
   const motionEnabled = useMotionEnabled();
   const isMobile = useIsMobile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -70,7 +71,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
         href: item.href,
         label: dict.buttons.cv.image[item.key],
         viewLabel: dict.buttons.cv.viewLabel,
-        downloadLabel: dict.buttons.cv.downloadLabel,
       })),
     },
     {
@@ -80,7 +80,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
         href: item.href,
         label: dict.buttons.cv.plain[item.key],
         viewLabel: dict.buttons.cv.viewLabel,
-        downloadLabel: dict.buttons.cv.downloadLabel,
       })),
     },
   ];
@@ -155,23 +154,44 @@ export default function Hero({ dict }: { dict: HeroDict }) {
     };
   }, [clearCloseMenuTimeout, clearCloseSubmenuTimeout, closeCvMenu]);
 
+  if (!ready) {
+    return (
+      <section
+        ref={sectionRef}
+        id="home"
+        aria-label="Loading hero"
+        className="relative z-30 w-full py-24 lg:py-28"
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 md:grid-cols-[22.5rem_1fr]">
+          <Skeleton
+            variant="card"
+            className="mx-auto mt-8 h-105 w-full max-w-100 rounded-3xl md:mt-0"
+          />
+          <div className="space-y-6 rounded-[2rem] border border-border/60 bg-card/70 p-8 shadow-sm">
+            <Skeleton variant="pill" className="h-6 w-48" />
+            <div className="space-y-3">
+              <Skeleton variant="title" className="h-12 w-full max-w-xl" />
+              <Skeleton variant="title" className="h-12 w-3/4 max-w-md" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton variant="text" className="h-5 w-full max-w-xl" />
+              <Skeleton variant="text" className="h-5 w-4/5 max-w-lg" />
+            </div>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Skeleton className="h-10 w-full rounded-lg sm:w-36" />
+              <Skeleton className="h-10 w-full rounded-lg sm:w-36" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="home" className="relative isolate w-full overflow-hidden py-24 lg:py-28">
-      <div className="absolute inset-0 -z-10">
-        <m.div
-          className="absolute -top-24 -left-20 h-80 w-80 rounded-full bg-primary/20 blur-3xl"
-          {...whenMotionEnabled(motionEnabled, {
-            animate: { y: [0, 20, 0] },
-            transition: { duration: 8, repeat: Infinity, ease: "easeInOut" },
-          })}
-        />
-        <m.div
-          className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
-          {...whenMotionEnabled(motionEnabled, {
-            animate: { y: [0, -25, 0] },
-            transition: { duration: 10, repeat: Infinity, ease: "easeInOut" },
-          })}
-        />
+    <section id="home" className="relative z-30 w-full py-24 lg:py-28">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-24 -left-20 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 md:grid-cols-[22.5rem_1fr]">
         <m.div
@@ -272,7 +292,7 @@ export default function Hero({ dict }: { dict: HeroDict }) {
                   />
                 </Button>
                 <div
-                  className={`absolute left-0 top-full z-20 mt-3 w-full min-w-60 transition-all duration-200 sm:w-64 ${isCvMenuOpen ? "pointer-events-auto translate-y-2 opacity-100 sm:translate-x-4" : "pointer-events-none opacity-0"}`}
+                  className={`absolute left-0 top-full z-40 mt-3 w-full min-w-60 transition-all duration-200 sm:w-64 ${isCvMenuOpen ? "pointer-events-auto translate-y-2 opacity-100 sm:translate-x-4" : "pointer-events-none opacity-0"}`}
                   onMouseEnter={() => {
                     clearCloseMenuTimeout();
                   }}
@@ -354,15 +374,6 @@ export default function Hero({ dict }: { dict: HeroDict }) {
                                       onClick={closeCvMenu}
                                     >
                                       {option.viewLabel}
-                                    </a>
-                                    <a
-                                      href={option.href}
-                                      download
-                                      className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                      onClick={closeCvMenu}
-                                    >
-                                      <Download className="size-3" aria-hidden="true" />
-                                      {option.downloadLabel}
                                     </a>
                                   </div>
                                 </div>

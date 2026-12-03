@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useSyncExternalStore, useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { m } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -8,12 +8,14 @@ import useEmblaCarousel from "embla-carousel-react";
 import type { ProjectsDict, ProjectItem } from "@/types/i18n";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useLongPressStore } from "@/stores/use-longpress-store";
-import { useHasMounted } from "@/hooks/use-has-mounted";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
 import { EmblaNavButtons } from "@/components/ui/embla-nav-buttons";
+import { useEmblaControls } from "@/hooks/use-embla-controls";
+import { GithubIcon } from "@/components/ui/brand-icons";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -65,7 +67,7 @@ function ProjectCard({ project, index, dict }: ProjectCardProps) {
           }
         }
       }}
-      className={`lp-project shrink-0 md:shrink w-[85vw] md:w-auto md:min-w-80 lg:min-w-96 xl:min-w-md 2xl:min-w-xl group relative bg-card rounded-2xl overflow-hidden cursor-pointer transition-shadow after:absolute after:inset-0 after:rounded-2xl after:border after:border-border after:pointer-events-none ${isActive ? "shadow-lg after:border-primary/60" : "shadow-sm hover:shadow-lg hover:after:border-primary/60"}`}
+      className={`lp-project shrink-0 w-[76vw] sm:w-72 md:w-72 lg:w-80 xl:w-84 2xl:w-96 group relative bg-card rounded-2xl overflow-hidden cursor-pointer transition-shadow after:absolute after:inset-0 after:rounded-2xl after:border after:border-border after:pointer-events-none ${isActive ? "shadow-lg after:border-primary/60" : "shadow-sm hover:shadow-lg hover:after:border-primary/60"}`}
     >
       <div className="aspect-video bg-muted relative overflow-hidden">
         <ImageWithFallback
@@ -74,15 +76,15 @@ function ProjectCard({ project, index, dict }: ProjectCardProps) {
           fallbackSrc="/placeholders/project-fallback.svg"
           width={960}
           height={540}
-          sizes="(max-width: 640px) 85vw, (max-width: 1024px) 320px, 420px"
+          sizes="(max-width: 640px) 76vw, (max-width: 1024px) 288px, 336px"
           className={`w-full h-full object-cover transition-transform duration-500 ${isActive ? "scale-105" : "md:group-hover:scale-105"}`}
         />
       </div>
-      <div className="p-6 xl:p-8 2xl:p-10">
-        <h3 className="text-xl xl:text-2xl 2xl:text-3xl font-bold mb-2 xl:mb-4">{project.title}</h3>
+      <div className="p-4 xl:p-5 2xl:p-6">
+        <h3 className="text-lg xl:text-xl 2xl:text-2xl font-bold mb-1.5 xl:mb-2">{project.title}</h3>
         <p
           ref={descriptionRef}
-          className={`text-start text-muted-foreground text-sm xl:text-base 2xl:text-lg transition-all duration-300 cursor-pointer ${isExpanded ? "" : "line-clamp-3"} ${isExpanded ? "mb-2" : "mb-4 xl:mb-6"}`}
+          className={`text-start text-muted-foreground text-xs xl:text-sm transition-all duration-300 cursor-pointer ${isExpanded ? "" : "line-clamp-3"} ${isExpanded ? "mb-2" : "mb-3 xl:mb-4"}`}
           onClick={(e) => {
             if (isTruncated) {
               e.stopPropagation();
@@ -100,30 +102,30 @@ function ProjectCard({ project, index, dict }: ProjectCardProps) {
               e.stopPropagation();
               setIsExpanded(!isExpanded);
             }}
-            className="text-[0.625rem] xl:text-xs font-bold text-primary hover:text-primary/80 transition-colors mb-4 focus:outline-hidden block cursor-pointer"
+            className="text-[0.625rem] xl:text-xs font-bold text-primary hover:text-primary/80 transition-colors mb-3 focus:outline-hidden block cursor-pointer"
           >
             {isExpanded ? dict.showLess : dict.showMore}
           </button>
         )}
-        <div className="flex flex-wrap gap-2 xl:gap-3 mb-6 xl:mb-8">
+        <div className="flex flex-wrap gap-1.5 xl:gap-2 mb-4 xl:mb-5">
           {project.techStack.map((tech: string) => (
             <span
               key={tech}
-              className="px-2 py-1 xl:px-3 xl:py-1.5 2xl:px-4 2xl:py-2 bg-secondary text-secondary-foreground rounded-md text-[0.625rem] xl:text-xs 2xl:text-sm uppercase font-bold tracking-wider"
+              className="px-2 py-0.5 xl:px-2.5 xl:py-1 bg-secondary text-secondary-foreground rounded-md text-[0.625rem] xl:text-xs uppercase font-bold tracking-wider"
             >
               {tech}
             </span>
           ))}
         </div>
-        <div className="flex items-center gap-4 xl:gap-6">
+        <div className="flex items-center gap-4">
           {project.projectUrl && (
             <a
               href={project.projectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline flex items-center gap-1 xl:gap-2 text-sm xl:text-base 2xl:text-lg font-medium"
+              className="text-primary hover:underline flex items-center gap-1 text-xs xl:text-sm font-medium"
             >
-              {dict.liveDemo} <ExternalLink className="w-4 h-4 xl:w-5 xl:h-5 2xl:w-6 2xl:h-6" />
+              {dict.liveDemo} <ExternalLink className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
             </a>
           )}
           {project.github && (
@@ -131,9 +133,9 @@ function ProjectCard({ project, index, dict }: ProjectCardProps) {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground flex items-center gap-1 xl:gap-2 text-sm xl:text-base 2xl:text-lg font-medium transition-colors"
+              className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs xl:text-sm font-medium transition-colors"
             >
-              {dict.sourceCode} <svg className="w-4 h-4 xl:w-5 xl:h-5 2xl:w-6 2xl:h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" /></svg>
+              {dict.sourceCode} <GithubIcon className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
             </a>
           )}
         </div>
@@ -152,88 +154,47 @@ export default function Projects({ dict }: { dict: ProjectsDict }) {
     containScroll: "trimSnaps",
   });
 
-  const mounted = useHasMounted();
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
+  const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi, isMobile);
 
-  const prevBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => {};
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollPrev() : true),
-    () => true
-  );
-
-  const nextBtnDisabled = useSyncExternalStore(
-    useCallback(
-      (onStoreChange) => {
-        if (!emblaApi) return () => {};
-        emblaApi.on("select", onStoreChange);
-        emblaApi.on("reInit", onStoreChange);
-        return () => {
-          emblaApi.off("select", onStoreChange);
-          emblaApi.off("reInit", onStoreChange);
-        };
-      },
-      [emblaApi]
-    ),
-    () => (emblaApi ? !emblaApi.canScrollNext() : true),
-    () => true
-  );
-
-  useEffect(() => {
-    if (isMobile) return;
-    if (!emblaApi) return;
-    const viewport = emblaApi.rootNode();
-    const container = viewport.parentElement;
-    if (!container) return;
-
-    let isScrolling = false;
-
-    const onWheel = (e: WheelEvent) => {
-      const isHorizontalScroll = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const isShiftScroll = e.shiftKey && Math.abs(e.deltaY) > 0;
-
-      if (isHorizontalScroll || isShiftScroll) {
-        if (isScrolling) {
-          e.preventDefault();
-          return;
-        }
-
-        const delta = isShiftScroll ? e.deltaY : e.deltaX;
-
-        if (Math.abs(delta) > 5) {
-          isScrolling = true;
-
-          if (delta > 0) {
-            if (emblaApi.canScrollNext()) emblaApi.scrollNext();
-          } else {
-            if (emblaApi.canScrollPrev()) emblaApi.scrollPrev();
-          }
-
-          setTimeout(() => {
-            isScrolling = false;
-          }, 300);
-
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    };
-
-    container.addEventListener("wheel", onWheel, { passive: false });
-    return () => container.removeEventListener("wheel", onWheel);
-  }, [emblaApi, isMobile]);
+  if (!ready) {
+    return (
+      <section
+        id="projects"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="w-full relative overflow-hidden"
+      >
+        <div className="pt-12 pb-16 sm:pt-14 sm:pb-20 px-4 sm:px-10 w-full max-w-7xl mx-auto">
+          <div className="flex justify-center mb-10 sm:mb-14">
+            <Skeleton variant="title" className="h-10 sm:h-12 w-60 sm:w-80" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="rounded-3xl border border-border/60 bg-card/50 overflow-hidden p-5 space-y-4"
+              >
+                <Skeleton variant="card" className="aspect-video w-full rounded-2xl" />
+                <Skeleton variant="title" className="h-6 w-3/4" />
+                <Skeleton variant="text" className="h-4 w-full" />
+                <Skeleton variant="text" className="h-4 w-4/5" />
+                <div className="flex gap-2 pt-2">
+                  <Skeleton variant="pill" className="h-6 w-16" />
+                  <Skeleton variant="pill" className="h-6 w-20" />
+                  <Skeleton variant="pill" className="h-6 w-16" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section id="projects" className="w-full relative overflow-hidden">
+    <section id="projects" ref={sectionRef} className="w-full relative overflow-hidden">
       {/* Background Decorative Element – simplified for performance */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
         <div className="absolute -top-12 -left-12 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
@@ -251,7 +212,7 @@ export default function Projects({ dict }: { dict: ProjectsDict }) {
         </m.h2>
       </div>
       <div className="bg-muted/50">
-        <div className="px-10 py-16 md:py-20 xl:py-24 2xl:py-32">
+        <div className="px-10 py-12 md:py-14 xl:py-16 2xl:py-20">
           <div className="relative overscroll-x-none touch-pan-y">
             <EmblaNavButtons
               mounted={mounted}

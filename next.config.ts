@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const remoteImageHosts = [
   "cdn.jsdelivr.net",
   "dicoding-web-img.sgp1.cdn.digitaloceanspaces.com",
-  "i.ibb.co.com",
   "images.ctfassets.net",
   "images.glints.com",
   "images.unsplash.com",
@@ -81,13 +80,16 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        source: "/docs/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive",
+          },
+        ],
+      },
     ];
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
 };
 

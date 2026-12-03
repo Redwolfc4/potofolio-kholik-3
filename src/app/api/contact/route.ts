@@ -1,10 +1,39 @@
+import { isIP } from "node:net";
 import { NextResponse } from "next/server";
-import { getContactEnv } from "@/lib/server-env";
-import { getDictionary } from "@/lib/i18n";
-import { Locale } from "@/types/i18n";
-import { rateLimit } from "@/lib/rate-limit";
 import nodemailer from "nodemailer";
+import { z } from "zod";
 import { buildContactEmailHtml, buildContactEmailText } from "@/lib/email-template";
+import { getDictionary, isValidLocale } from "@/lib/i18n";
+import { rateLimit } from "@/lib/rate-limit";
+import { getContactEnv } from "@/lib/server-env";
+import { Locale } from "@/types/i18n";
+
+const MAX_BODY_BYTES = 16 * 1024; // 16 KiB
+const HEADER_CONTROL_CHARS = /[\r\n\0]/;
+const UNSAFE_EMAIL_SYNTAX = /[\r\n\0<>()[\]\\,;:\s"]/;
+
+const contactPayloadSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .refine((val) => !HEADER_CONTROL_CHARS.test(val), "Invalid characters in name"),
+  email: z
+    .string()
+    .trim()
+    .min(5)
+    .max(254)
+    .email()
+    .refine((val) => !UNSAFE_EMAIL_SYNTAX.test(val), "Malformed email address syntax"),
+  subject: z
+    .string()
+    .trim()
+    .min(3)
+    .max(150)
+    .refine((val) => !HEADER_CONTROL_CHARS.test(val), "Invalid characters in subject"),
+  message: z.string().trim().min(10).max(4000),
+});
 
 type ContactApiResponse = {
   success: boolean;
@@ -38,35 +67,188 @@ function buildResponse(
   return NextResponse.json(body, { status: statusCode });
 }
 
+function normalizeIp(candidate: string | null | undefined): string | null {
+  if (!candidate) return null;
+  const trimmed = candidate.trim();
+  return isIP(trimmed) ? trimmed : null;
+}
+
+function extractClientIp(req: Request): string {
+  // Only trust single-IP proxy headers when explicitly running behind that platform/proxy
+  if (process.env.NETLIFY === "true") {
+    const netlifyIp = normalizeIp(req.headers.get("x-nf-client-connection-ip"));
+    if (netlifyIp) return netlifyIp;
+  }
+
+  if (process.env.TRUST_CF_HEADER === "true") {
+    const cfIp = normalizeIp(req.headers.get("cf-connecting-ip"));
+    if (cfIp) return cfIp;
+  }
+
+  if (process.env.TRUST_X_REAL_IP === "true") {
+    const realIp = normalizeIp(req.headers.get("x-real-ip"));
+    if (realIp) return realIp;
+  }
+
+  const forwardedFor = req.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const chain = forwardedFor
+      .split(",")
+      .map((entry) => normalizeIp(entry))
+      .filter((entry): entry is string => entry !== null);
+    // Rightmost entry is appended by the nearest proxy hop
+    if (chain.length > 0) {
+      return chain[chain.length - 1];
+    }
+  }
+
+  return "unknown";
+}
+
+function isSameOriginAllowed(req: Request): boolean {
+  const secFetchSite = req.headers.get("sec-fetch-site");
+  if (secFetchSite === "cross-site") {
+    return false;
+  }
+
+  const origin = req.headers.get("origin");
+  if (!origin) return true;
+  try {
+    const requestUrl = new URL(req.url);
+    const originUrl = new URL(origin);
+    return originUrl.origin === requestUrl.origin;
+  } catch {
+    return false;
+  }
+}
+
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super("Payload too large");
+  }
+}
+
+async function readBodyWithLimit(req: Request, maxBytes: number): Promise<string> {
+  if (!req.body) {
+    return "";
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel("Payload too large");
+        throw new PayloadTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder("utf-8", { fatal: false }).decode(combined);
+}
+
 export async function POST(req: Request) {
   const requestId = crypto.randomUUID();
-  const locale = (req.headers.get("x-locale") as Locale) || "en";
+  const rawLocale = req.headers.get("x-locale") || "en";
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "en";
   const timestamp = new Date().toISOString();
 
   try {
     const common = await getDictionary(locale, "common");
-    const data = await req.json();
-    const { name, email, subject, message } = data ?? {};
-    
-    if (!name || !email || !subject || !message) {
-      return buildResponse(req, requestId, 400, common.errors.validation, {
-        error: "Invalid contact payload",
+
+    if (!isSameOriginAllowed(req)) {
+      return buildResponse(req, requestId, 403, common.errors.validation, {
+        error: "Forbidden origin",
       });
     }
 
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
-    const rateLimitResult = await rateLimit(ip, { limit: 10, windowMs: 60 * 1000 });
-    
-    if (!rateLimitResult.success) {
+    const contentLengthHeader = req.headers.get("content-length");
+    if (contentLengthHeader) {
+      const contentLength = Number(contentLengthHeader);
+      if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+        return buildResponse(req, requestId, 413, common.errors.validation, {
+          error: "Payload too large",
+        });
+      }
+    }
+
+    // Apply per-IP and global burst rate limits before buffering/parsing body
+    const ip = extractClientIp(req);
+    const [ipLimitResult, globalLimitResult] = await Promise.all([
+      rateLimit(`ip:${ip}`, { limit: 10, windowMs: 60 * 1000 }),
+      rateLimit("global:contact", { limit: 60, windowMs: 60 * 1000 }),
+    ]);
+
+    if (!ipLimitResult.success || !globalLimitResult.success) {
       return buildResponse(req, requestId, 429, "Too Many Requests", {
         error: "Rate limit exceeded. Please try again later.",
       });
     }
 
-    const emailParams = { name, email, subject, message, timestamp, requestId, locale };
+    let rawBody: string;
+    try {
+      rawBody = await readBodyWithLimit(req, MAX_BODY_BYTES);
+    } catch (readError) {
+      if (readError instanceof PayloadTooLargeError) {
+        return buildResponse(req, requestId, 413, common.errors.validation, {
+          error: "Payload too large",
+        });
+      }
+      return buildResponse(req, requestId, 400, common.errors.validation, {
+        error: "Unable to read request body",
+      });
+    }
 
-    // Direct email sending for Serverless compatibility (Netlify/Vercel)
-    const contactEnv = getContactEnv();
+    let rawJson: unknown;
+    try {
+      rawJson = JSON.parse(rawBody);
+    } catch {
+      return buildResponse(req, requestId, 400, common.errors.validation, {
+        error: "Invalid JSON payload",
+      });
+    }
+
+    const parsed = contactPayloadSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      return buildResponse(req, requestId, 400, common.errors.validation, {
+        error: "Invalid contact payload",
+      });
+    }
+
+    const { name, email, subject, message } = parsed.data;
+
+    let contactEnv;
+    try {
+      contactEnv = getContactEnv();
+    } catch (envError) {
+      console.error("Contact API SMTP env missing/invalid:", {
+        requestId,
+        error: envError instanceof Error ? envError.message : envError,
+      });
+      return buildResponse(req, requestId, 503, common.errors.server, {
+        error: "Contact email service is not configured",
+      });
+    }
+
+    const emailParams = { name, email, subject, message, timestamp, requestId };
+
     const transporter = nodemailer.createTransport({
       host: contactEnv.SMTP_HOST,
       port: contactEnv.SMTP_PORT,
@@ -88,19 +270,13 @@ export async function POST(req: Request) {
 
     return buildResponse(req, requestId, 200, common.contact.success.title);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Contact API error [FULL]:", { 
-      requestId, 
-      error: errorMessage,
-      stack: error instanceof Error ? error.stack : undefined 
+    console.error("Contact API Error:", {
+      requestId,
+      error: error instanceof Error ? error.message : error,
     });
-    
-    // Attempt to get dictionary for error response
-    const common = await getDictionary(locale, "common").catch(() => null);
-    const fallbackMessage = common?.errors?.server || "Contact service unavailable";
-
-    return buildResponse(req, requestId, 500, fallbackMessage, {
-      error: "Contact service unavailable",
+    const common = await getDictionary(locale, "common");
+    return buildResponse(req, requestId, 500, common.errors.server, {
+      error: "Failed to send message",
     });
   }
 }

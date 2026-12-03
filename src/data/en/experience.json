@@ -11,11 +11,13 @@
     {
       "id": "1",
       "company": "PT Qualita Indonesia",
+      "logo": "/imgPortofolio/qualita.webp",
       "position": "Fullstack Developer",
       "location": "Bekasi, Indonesia",
       "period": "May 2026 - Nov 2026",
       "description": [
         "Develop enterprise Field Service Management and Repair Management platforms using Next.js, React.js, and Go, with progress reaching 80% and 70% respectively.",
+        "Contributed to the development of the Qualita V2 Company Profile through AI image generation and 3D prototype website integration.",
         "Build and maintain more than 30 API endpoints using PostgreSQL, Redis, and MinIO.",
         "Develop responsive interfaces using Tailwind CSS and modern state management tools.",
         "Utilize ChatGPT, Antigravity, and OpenCode with 9Router to improve development efficiency, validate generated code, and maintain a consistent software architecture.",
@@ -29,6 +31,8 @@
         "Redis",
         "MinIO",
         "Tailwind CSS",
+        "AI Image Generation",
+        "3D Web Integration",
         "ChatGPT",
         "Antigravity",
         "OpenCode",
@@ -38,7 +42,7 @@
     {
       "id": "6",
       "company": "S-TechX",
-      "logo": "/imgPortofolio/s-techx.jpeg",
+      "logo": "/imgPortofolio/s-techx.webp",
       "position": "Fullstack Java Web Developer Freelance",
       "location": "Bekasi Regency, Indonesia",
       "period": "Dec 2025 - Mar 2026",
@@ -61,7 +65,7 @@
     {
       "id": "5",
       "company": "Lincah - Member of Ordonesia",
-      "logo": "https://media.licdn.com/dms/image/v2/D4D0BAQG1dfM_JU4iZA/company-logo_200_200/company-logo_200_200/0/1708671274468?e=2147483647&v=beta&t=-9_xJ6vRlFQsFzFlmc44uRtKXlgrCxBTzRSkyElMzfg",
+      "logo": "/imgPortofolio/brands/lincah.webp",
       "position": "Information Technology Software Engineer Internship",
       "location": "Bandung, Indonesia",
       "period": "Nov 2025 - May 2026",
@@ -85,7 +89,7 @@
     {
       "id": "4",
       "company": "Haltev IT Learning Center",
-      "logo": "https://media.licdn.com/dms/image/v2/C510BAQFe5m12fqQeqA/company-logo_200_200/company-logo_200_200/0/1630602549140/haltegh_it_learning_center_logo?e=2147483647&v=beta&t=IEtmzolkjF295_W8qNHBY5u-AyTGzltcJzTT9rK5ei8",
+      "logo": "/imgPortofolio/brands/haltev.webp",
       "position": "Freelance Instructor",
       "location": "Bekasi, Indonesia",
       "period": "Feb 2025 - Jan 2026",
@@ -108,7 +112,7 @@
     {
       "id": "3",
       "company": "Coding Camp powered by DBS Foundation",
-      "logo": "https://media.licdn.com/dms/image/v2/D560BAQEONBPsiZnU8w/company-logo_200_200/company-logo_200_200/0/1729482329489?e=2147483647&v=beta&t=dkMktUDkXt7130IuDwAyygkV13ZUc5gnI4JksnlUQ84",
+      "logo": "/imgPortofolio/brands/coding-camp.webp",
       "position": "Participant - Fullstack Web Development",
       "location": "Bandung (Remote)",
       "period": "Feb 2025 - Jun 2025",
@@ -130,7 +134,7 @@
     {
       "id": "2",
       "company": "PT Winnicode Garuda Teknologi",
-      "logo": "https://media.licdn.com/dms/image/v2/D560BAQHBchDFb5AGrg/company-logo_200_200/company-logo_200_200/0/1728400424449/winnicodegarudateknologi_logo?e=2147483647&v=beta&t=DvI93tqUX1U-fhSCtFErpAhyKGeIf8JD-IpNEfsDYi4",
+      "logo": "/imgPortofolio/brands/winnicode.webp",
       "position": "Fullstack Web Developer Intern",
       "location": "Bandung, Indonesia",
       "period": "Sep 2024 - Dec 2024",

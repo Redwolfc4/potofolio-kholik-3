@@ -1,12 +1,12 @@
-import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
 import MotionProvider from "@/components/motion-provider";
 import SiteHeader from "@/components/header/site-header";
 import SiteFooter from "@/components/footer/site-footer";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import FlyingBirds from "@/components/ui/flying-birds";
 import { Toaster } from "sonner";
 import { getDictionary, isValidLocale, locales, defaultLocale } from "@/lib/i18n";
 
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       siteName: "Salahudin Kholik Portofolio",
       images: [
         {
-          url: "/imgPortofolio/og-image.png",
+          url: "/imgPortofolio/og-image.webp",
           width: 1200,
           height: 630,
           alt: title,
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       card: "summary_large_image",
       title,
       description,
-      images: ["/imgPortofolio/og-image.png"],
+      images: ["/imgPortofolio/og-image.webp"],
     },
     robots: {
       index: true,
@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       icon: [
         { url: "/favicon.ico", sizes: "any" },
       ],
-      apple: "/favicon.ico",
+      apple: "/imgPortofolio/pwa-icon192.ico",
     },
     manifest: "/manifest.json",
   };
@@ -104,8 +104,20 @@ export default async function RootLayout({
   }
 
   const dict = await getDictionary(lang, "common");
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const baseUrl = "https://salahudinkholikprasetyono.netlify.app";
-  const nonce = (await headers()).get("x-nonce") || undefined;
+  const structuredDataJson = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Salahudin Kholik Prasetyono",
+    jobTitle: "Frontend Developer",
+    email: "salahudinkoliq10@gmail.com",
+    url: baseUrl,
+    sameAs: [
+      "https://github.com/Redwolfc4/",
+      "https://www.linkedin.com/in/salahudin-kholik-prasetyono",
+    ],
+  }).replace(/</g, "\\u003c");
 
   return (
     <ThemeProvider
@@ -114,28 +126,17 @@ export default async function RootLayout({
       enableSystem={false}
       disableTransitionOnChange
       enableColorScheme
-      nonce={nonce}
     >
           <MotionProvider>
             <script
               type="application/ld+json"
               nonce={nonce}
               dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
-                  "@context": "https://schema.org",
-                  "@type": "Person",
-                  name: "Salahudin Kholik Prasetyono",
-                  jobTitle: "Frontend Developer",
-                  email: "salahudinkoliq10@gmail.com",
-                  url: baseUrl,
-                  sameAs: [
-                    "https://github.com/kholik-3",
-                    "https://www.linkedin.com/in/salahudin-kholik-prasetyono",
-                  ],
-                }),
+                __html: structuredDataJson,
               }}
             />
             <SiteHeader lang={lang} dict={dict.header} />
+            <FlyingBirds />
             {children}
             <Toaster 
               position="bottom-right" 

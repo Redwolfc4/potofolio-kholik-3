@@ -2,28 +2,29 @@ import { useHasMounted } from "@/hooks/use-has-mounted";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton, useSkeletonTimeout } from "@/components/ui/skeleton";
 import { m } from "framer-motion";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
 
 export function ThemeToggle() {
   const mounted = useHasMounted();
+  const timedOut = useSkeletonTimeout(!mounted, 3000);
   const { theme, setTheme, resolvedTheme } = useTheme();
   const motionEnabled = useMotionEnabled();
 
-
   const currentTheme = resolvedTheme ?? theme ?? "light";
 
-  if (!mounted) {
+  if (!mounted && !timedOut) {
     return (
       <Button
         variant="ghost"
         size="icon"
-        className="border border-border/70 bg-card/70 shadow-sm transition-colors hover:bg-accent/60"
+        className="size-10 border border-border/70 bg-card/70 shadow-sm transition-colors hover:bg-accent/60"
         disabled
         suppressHydrationWarning
       >
-        <div className="h-5 w-5 animate-pulse rounded-full bg-muted" />
+        <Skeleton variant="circle" className="h-5 w-5" />
         <span className="sr-only">Loading theme</span>
       </Button>
     );

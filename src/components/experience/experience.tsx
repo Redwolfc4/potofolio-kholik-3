@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useMotionValue } from "framer-motion";
+import { m, useInView, useMotionValue, useSpring } from "framer-motion";
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 
 import { ExperienceDict } from "@/types/i18n";
@@ -10,6 +10,7 @@ import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 
 const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect, isActive, setNodeRef }: {
   exp: NonNullable<ExperienceDict["items"]>[number];
@@ -24,6 +25,12 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
   const [isExpanded, setIsExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(cardRef, {
+    once: false,
+    margin: "-12% 0px -12% 0px",
+    amount: 0.25,
+  });
   const assignNodeRef = useCallback((node: HTMLLIElement | null) => {
     setNodeRef(exp.id, node);
   }, [exp.id, setNodeRef]);
@@ -78,23 +85,22 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
       {/* Card Section */}
       <div className="w-full md:w-1/2 flex justify-center md:px-8 2xl:px-12 order-none">
         <m.div
+          ref={cardRef}
           {...whenMotionEnabled(motionEnabled, {
-            initial: { opacity: 0, y: 24, scale: 0.98 },
-            whileInView: { opacity: 1, y: 0, scale: 1 },
-            viewport: { once: true, amount: 0.2 },
+            initial: { opacity: 0, y: 28, scale: 0.96 },
+            animate: isInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 28, scale: 0.96 },
             transition: {
-              type: "spring",
-              stiffness: 80,
-              damping: 15,
-              mass: 1,
-              duration: 0.6,
+              duration: 0.45,
+              ease: [0.22, 1, 0.36, 1],
             },
           })}
           className="w-full max-w-md xl:max-w-lg 2xl:max-w-2xl z-20 pointer-events-auto"
         >
           <m.div
             {...whenMotionEnabled(motionEnabled, { whileHover: { y: -5, scale: 1.02 } })}
-            className={`lp-exp relative backdrop-blur-xl border rounded-3xl p-6 2xl:p-8 ${transitionClass} group/card overflow-hidden ${isHovered ? "shadow-primary/10 bg-card border-primary/40 -translate-y-1 scale-[1.02]" : "bg-card/40 border-primary/20 shadow-2xl"}`}
+            className={`lp-exp relative border rounded-3xl p-6 2xl:p-8 ${transitionClass} group/card overflow-hidden ${isHovered ? "shadow-primary/10 bg-card border-primary/40 -translate-y-1 scale-[1.02]" : "bg-card/85 border-primary/20 shadow-xl"}`}
             onMouseEnter={() => {
               useLongPressStore.getState().setActive("experience", exp.id);
             }}
@@ -150,7 +156,7 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
               )}
               {!isTruncated && <div className="mb-4" />}
 
-                <button
+              <button
                 type="button"
                 className={`inline-flex items-center gap-2 text-[0.625rem] xl:text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${opacityTransitionClass}`}
                 onClick={(e) => {
@@ -239,6 +245,7 @@ const ExperienceDot = memo(function ExperienceDot({ exp, isEven, dict, onSelect,
 });
 
 export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
+  const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
   const motionEnabled = useMotionEnabled();
   const isMobile = useIsMobile();
   const experiences = dict.items;
@@ -248,6 +255,11 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
   const nodeRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const activeIdRef = useRef(activeId);
   const progress = useMotionValue(0);
+  const smoothProgress = useSpring(progress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  });
   const frameRef = useRef<number | null>(null);
 
   const selected = experiences.find((exp) => String(exp.id) === String(selectedId)) ?? null;
@@ -279,14 +291,17 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
       if (!timeline || experiences.length === 0) return;
 
       const timelineRect = timeline.getBoundingClientRect();
-      const anchor = window.innerHeight * 0.42;
+      const anchor = window.innerHeight * 0.65;
+      const isAtBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
       let activeIndex = 0;
       experiences.forEach((exp, index) => {
         const node = nodeRefs.current[exp.id];
         if (!node) return;
         const nodeRect = node.getBoundingClientRect();
         const nodeCenter = nodeRect.top + nodeRect.height / 2;
-        if (nodeCenter <= anchor) activeIndex = index;
+        if (nodeCenter <= anchor || isAtBottom) activeIndex = index;
       });
 
       const nextActiveId = experiences[activeIndex]?.id ?? null;
@@ -295,15 +310,10 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
         setActiveId(nextActiveId);
       }
 
-      const activeNode = nextActiveId ? nodeRefs.current[nextActiveId] : null;
-      const activeRect = activeNode?.getBoundingClientRect();
       const railStart = timelineRect.top;
       const railLength = Math.max(timelineRect.height, 1);
-      const activePosition = activeRect
-        ? activeRect.top + activeRect.height / 2
-        : railStart;
-      const clampedPosition = Math.min(Math.max(activePosition, railStart), railStart + railLength);
-      progress.set((clampedPosition - railStart) / railLength);
+      const rawProgress = isAtBottom ? 1 : (anchor - railStart) / railLength;
+      progress.set(Math.min(Math.max(rawProgress, 0), 1));
     };
 
     const scheduleTimelineUpdate = () => {
@@ -335,15 +345,67 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
     };
   }, [experiences, progress]);
 
+  if (!ready) {
+    return (
+      <section
+        id="experience"
+        ref={sectionRef}
+        aria-busy="true"
+        aria-label={dict.title}
+        className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative"
+      >
+        <div className="mx-auto space-y-16">
+          <div className="flex justify-center">
+            <Skeleton variant="title" className="h-12 w-72 sm:w-96" />
+          </div>
+          <div className="relative space-y-14">
+            <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-border/40" />
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`flex flex-col md:flex-row items-center gap-8 ${
+                  idx % 2 === 1 ? "md:flex-row-reverse" : ""
+                }`}
+              >
+                <div className="w-full md:w-1/2 md:px-12 xl:px-20">
+                  <div className="p-6 xl:p-8 rounded-3xl border border-border/60 bg-card/50 space-y-4">
+                    <div className="flex items-center gap-4">
+                      <Skeleton variant="card" className="w-16 h-16 shrink-0 rounded-2xl" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton variant="text" className="h-6 w-3/4" />
+                        <Skeleton variant="text" className="h-4 w-1/2" />
+                      </div>
+                    </div>
+                    <Skeleton variant="text" className="h-4 w-full" />
+                    <Skeleton variant="text" className="h-4 w-5/6" />
+                    <div className="flex gap-2 pt-2">
+                      <Skeleton variant="pill" className="h-6 w-20" />
+                      <Skeleton variant="pill" className="h-6 w-24" />
+                      <Skeleton variant="pill" className="h-6 w-16" />
+                    </div>
+                  </div>
+                </div>
+                <div className="hidden md:flex w-1/2 px-12 xl:px-20">
+                  <Skeleton variant="text" className="h-5 w-40" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id="experience" aria-labelledby="experience-title" className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative">
+    <section id="experience" ref={sectionRef} aria-labelledby="experience-title" className="py-24 w-full px-4 sm:px-10 lg:px-20 xl:px-24 2xl:px-32 relative">
       <div className="mx-auto">
         <m.h2
           id="experience-title"
           {...whenMotionEnabled(motionEnabled, {
             initial: { opacity: 0, y: 20 },
             whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true },
+            viewport: { once: false, amount: 0.2 },
+            transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
           })}
           className="text-4xl md:text-5xl xl:text-6xl font-black mb-20 text-center bg-clip-text text-transparent bg-linear-to-r from-primary via-primary/80 to-primary/60"
         >
@@ -359,7 +421,7 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
           <m.div
             aria-hidden="true"
             className="absolute left-4 md:left-1/2 top-0 w-1 -translate-x-1/2 origin-top rounded-full bg-primary shadow-[0_0_12px_rgba(var(--primary),0.45)]"
-            style={{ scaleY: progress, height: "100%" }}
+            style={{ scaleY: motionEnabled ? smoothProgress : progress, height: "100%" }}
           />
 
           <div role="list" aria-label={dict.title} className="space-y-12 md:space-y-24">
@@ -390,7 +452,7 @@ export default function ExperienceJourney({ dict }: { dict: ExperienceDict }) {
               initial: { opacity: 0, scale: 0.95 },
               animate: { opacity: 1, scale: 1 },
             })}
-            className="bg-card border rounded-3xl shadow-xl w-full max-w-2xl xl:max-w-4xl p-8"
+            className="bg-card border rounded-3xl shadow-xl w-full max-w-2xl xl:max-w-4xl max-h-[90vh] overflow-y-auto p-8"
           >
             <div className="flex items-start justify-between gap-4 mb-6 xl:mb-8">
               <div>

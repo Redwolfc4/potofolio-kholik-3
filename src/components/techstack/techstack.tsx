@@ -8,6 +8,7 @@ import ImageWithFallback from "@/components/ui/image-with-fallback";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useMotionEnabled } from "@/hooks/use-motion-enabled";
 import { whenMotionEnabled } from "@/lib/motion";
+import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
 interface TechStackItemProps {
   tech: TechItem;
   itemKey: string;
@@ -70,10 +71,32 @@ function TechStackItem({ tech, itemKey }: TechStackItemProps) {
 }
 
 export default function TechStack({ dict }: { dict: TechStackDict }) {
+  const { ref, ready } = useSectionReady<HTMLElement>();
   const isMobile = useIsMobile();
   const motionEnabled = useMotionEnabled();
   const rawItems = dict.items || [];
   const items = rawItems;
+
+  if (!ready) {
+    return (
+      <section ref={ref} id="techstack" aria-label="Loading tech stack" className="w-full py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <Skeleton variant="title" className="mx-auto mb-12 h-9 w-72" />
+          <div className="flex gap-6 overflow-hidden py-4">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex min-w-42.5 shrink-0 flex-col items-center gap-4 rounded-2xl border border-border/60 bg-card/70 px-4 py-6"
+              >
+                <Skeleton className="h-16 w-16 rounded-2xl" />
+                <Skeleton variant="text" className="h-4 w-20" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="techstack" className="w-full py-20 relative overflow-hidden">

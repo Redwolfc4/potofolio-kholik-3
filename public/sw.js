@@ -1,9 +1,11 @@
-const CACHE_NAME = 'sk-portfolio-v2';
+const CACHE_NAME = 'sk-portfolio-v6';
 const ASSETS_TO_CACHE = [
+  '/',
   '/manifest.json',
   '/favicon.ico',
-  '/imgPortofolio/pwa-icon192.png',
-  '/imgPortofolio/pwa-icon512.png'
+  '/imgPortofolio/pwa-icon152.ico',
+  '/imgPortofolio/pwa-icon192.ico',
+  '/imgPortofolio/pwa-icon512.ico'
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,6 +25,7 @@ self.addEventListener('activate', (event) => {
           if (cacheName !== CACHE_NAME) {
             return caches.delete(cacheName);
           }
+          return null;
         })
       );
     })
@@ -31,9 +34,47 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const { request } = event;
+
+  // Only handle same-origin GET requests (prevents Firefox moz-extension / cross-origin issues)
+  if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  const url = new URL(request.url);
+
+  // Never intercept Next.js internal chunks, image optimizer requests, RSC payloads, or API calls
+  if (
+    url.pathname.startsWith('/_next/') ||
+    url.pathname.startsWith('/api/') ||
+    url.searchParams.has('_rsc')
+  ) {
+    return;
+  }
+
+  // Network-first for navigation requests, falling back to cache when offline
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+    );
+    return;
+  }
+
+  // Cache-first only for static public assets
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
+    caches.match(request).then((cached) => {
+      return (
+        cached ||
+        fetch(request).catch(() => Response.error())
+      );
     })
   );
 });
