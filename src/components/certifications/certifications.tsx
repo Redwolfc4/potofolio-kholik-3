@@ -8,7 +8,6 @@ import { CertificationsDict } from "@/types/i18n";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useLongPressStore } from "@/stores/use-longpress-store";
 import ImageWithFallback from "@/components/ui/image-with-fallback";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import { EmblaNavButtons } from "@/components/ui/embla-nav-buttons";
 import { useEmblaControls } from "@/hooks/use-embla-controls";
 import { Skeleton, useSectionReady } from "@/components/ui/skeleton";
@@ -88,7 +87,6 @@ function CertItem({ cert, index, viewCredentialLabel }: CertItemProps) {
 }
 
 export default function CertGrid({ dict }: { dict: CertificationsDict }) {
-  const isMobile = useIsMobile();
   const certifications = dict.items;
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
@@ -97,7 +95,7 @@ export default function CertGrid({ dict }: { dict: CertificationsDict }) {
   });
 
   const { ref: sectionRef, ready } = useSectionReady<HTMLElement>();
-  const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi, isMobile);
+  const { mounted, prevBtnDisabled, nextBtnDisabled } = useEmblaControls(emblaApi);
 
   if (!ready) {
     return (

@@ -11,6 +11,8 @@ const CENTER_ENGAGE_WINDOW_PX = 160;
 const CENTER_SCROLL_DURATION_S = 0.45;
 const MIN_VISIBLE_RATIO_FOR_LOCK = 0.25;
 const WHEEL_SPEED_MULTIPLIER = 1.1;
+const TOUCH_SPEED_MULTIPLIER = 1.4;
+const TOUCH_AXIS_LOCK_THRESHOLD_PX = 6;
 
 function normalizeWheelDeltaY(event: WheelEvent): number {
   const scale =
@@ -20,7 +22,6 @@ function normalizeWheelDeltaY(event: WheelEvent): number {
 
 export function useEmblaControls(
   emblaApi: EmblaCarouselType | undefined,
-  isMobile: boolean,
 ) {
   const mounted = useHasMounted();
 
@@ -80,7 +81,7 @@ export function useEmblaControls(
   }, [emblaApi]);
 
   useEffect(() => {
-    if (isMobile || !emblaApi) return;
+    if (!emblaApi) return;
 
     const viewport = emblaApi.rootNode();
     const target = viewport.closest("section") ?? viewport.parentElement;
@@ -90,13 +91,16 @@ export function useEmblaControls(
     let isAutoCentering = false;
     let lastAutoCenterTarget = -1;
 
-    const onWheel = (event: WheelEvent) => {
-      // Only vertical scroll drives the horizontal carousel (ignore horizontal trackpad swipe)
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.deltaY === 0) {
-        return;
-      }
+    let touchStartX: number | null = null;
+    let touchStartY: number | null = null;
+    let lastTouchY: number | null = null;
+    let touchAxis: "x" | "y" | null = null;
 
-      const delta = normalizeWheelDeltaY(event);
+    const handleVerticalDelta = (
+      delta: number,
+      event: Event,
+      speedMultiplier: number,
+    ): boolean => {
       const engine = emblaApi.internalEngine();
       const { min, max } = engine.limit;
       const currentTarget = engine.target.get();
@@ -105,7 +109,7 @@ export function useEmblaControls(
         delta > 0 ? currentTarget > min + 0.5 : currentTarget < max - 0.5;
       if (!canMove) {
         isAutoCentering = false;
-        return;
+        return false;
       }
 
       const { targetScrollY, remainingScrollDelta, headerHeight } =
@@ -132,16 +136,21 @@ export function useEmblaControls(
           Math.abs(remainingScrollDelta) > CENTER_ENGAGE_WINDOW_PX &&
           visibleRatio < 0.55
         ) {
-          return;
+          return false;
         }
 
         if (!movingTowardCenter && visibleRatio < MIN_VISIBLE_RATIO_FOR_LOCK) {
-          return;
+          return false;
         }
       }
 
-      event.preventDefault();
+      if (event.cancelable) {
+        event.preventDefault();
+      }
       event.stopPropagation();
+      (
+        event as Event & { lenisStopPropagation?: boolean }
+      ).lenisStopPropagation = true;
 
       // Smoothly settle to center WITHOUT pausing horizontal scroll
       if (
@@ -160,7 +169,7 @@ export function useEmblaControls(
 
       // Continuous, zero-cooldown horizontal scroll using Embla's physics engine
       const nextTarget = Math.min(
-        Math.max(currentTarget - delta * WHEEL_SPEED_MULTIPLIER, min),
+        Math.max(currentTarget - delta * speedMultiplier, min),
         max,
       );
       const step = nextTarget - currentTarget;
@@ -168,14 +177,100 @@ export function useEmblaControls(
       if (step !== 0) {
         engine.scrollTo.distance(step, false);
       }
+
+      return true;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      // Only vertical scroll drives the horizontal carousel (ignore horizontal trackpad swipe)
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.deltaY === 0) {
+        return;
+      }
+
+      handleVerticalDelta(
+        normalizeWheelDeltaY(event),
+        event,
+        WHEEL_SPEED_MULTIPLIER,
+      );
+    };
+
+    const resetTouch = () => {
+      touchStartX = null;
+      touchStartY = null;
+      lastTouchY = null;
+      touchAxis = null;
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        resetTouch();
+        return;
+      }
+
+      const touch = event.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      lastTouchY = touch.clientY;
+      touchAxis = null;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (
+        event.touches.length !== 1 ||
+        touchStartX === null ||
+        touchStartY === null ||
+        lastTouchY === null
+      ) {
+        return;
+      }
+
+      const touch = event.touches[0];
+      if (touchAxis === null) {
+        const totalDx = touch.clientX - touchStartX;
+        const totalDy = touch.clientY - touchStartY;
+        if (
+          Math.abs(totalDx) < TOUCH_AXIS_LOCK_THRESHOLD_PX &&
+          Math.abs(totalDy) < TOUCH_AXIS_LOCK_THRESHOLD_PX
+        ) {
+          return;
+        }
+        touchAxis = Math.abs(totalDx) > Math.abs(totalDy) ? "x" : "y";
+      }
+
+      // Let Embla handle native horizontal touch drag
+      if (touchAxis === "x") {
+        return;
+      }
+
+      const delta = lastTouchY - touch.clientY;
+      lastTouchY = touch.clientY;
+      if (delta === 0) {
+        return;
+      }
+
+      handleVerticalDelta(delta, event, TOUCH_SPEED_MULTIPLIER);
     };
 
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("touchmove", onTouchMove, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("touchend", resetTouch, { capture: true });
+    window.addEventListener("touchcancel", resetTouch, { capture: true });
 
     return () => {
       window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("touchstart", onTouchStart, { capture: true });
+      window.removeEventListener("touchmove", onTouchMove, { capture: true });
+      window.removeEventListener("touchend", resetTouch, { capture: true });
+      window.removeEventListener("touchcancel", resetTouch, { capture: true });
     };
-  }, [emblaApi, isMobile]);
+  }, [emblaApi]);
 
   return {
     mounted,

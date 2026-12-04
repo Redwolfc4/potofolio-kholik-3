@@ -2,17 +2,20 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { useMotionEnabled } from "@/hooks/use-motion-enabled";
+import { useReducedMotion } from "framer-motion";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 import { getCenteredScrollTarget, setLenisInstance } from "@/lib/smooth-scroll";
 
 /**
  * Enables buttery-smooth inertia scrolling via Lenis when motion is enabled.
  */
 export default function SmoothScrollProvider() {
-  const motionEnabled = useMotionEnabled();
+  const hasMounted = useHasMounted();
+  const prefersReducedMotion = useReducedMotion();
+  const smoothScrollEnabled = hasMounted && !prefersReducedMotion;
 
   useEffect(() => {
-    if (!motionEnabled) {
+    if (!smoothScrollEnabled) {
       setLenisInstance(null);
       return;
     }
@@ -20,6 +23,7 @@ export default function SmoothScrollProvider() {
     const lenis = new Lenis({
       lerp: 0.08,
       smoothWheel: true,
+      syncTouch: true,
       wheelMultiplier: 0.9,
       touchMultiplier: 1.5,
       anchors: false,
@@ -97,7 +101,7 @@ export default function SmoothScrollProvider() {
       setLenisInstance(null);
       lenis.destroy();
     };
-  }, [motionEnabled]);
+  }, [smoothScrollEnabled]);
 
   return null;
 }
