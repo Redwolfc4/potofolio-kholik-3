@@ -270,7 +270,7 @@ export async function POST(req: Request) {
       configuredSiteUrl || (derivedHost ? `${forwardedProto}://${derivedHost}` : undefined);
 
     const emailParams = { name, email, subject, message, timestamp, requestId, siteUrl };
-    const fullSubject = `[Portfolio] ${subject}`;
+    const fullSubject = `Portofolio ${subject} from ${name}`;
     const textBody = buildContactEmailText(emailParams);
     const htmlBody = buildContactEmailHtml(emailParams);
 
