@@ -43,3 +43,38 @@ jobs:
 
       - name: Run production build
         run: bun run build
+
+  deploy:
+    name: Deploy to Instabox
+    needs: ci
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync source and deploy with Docker Compose (cached)
+        env:
+          SSH_HOST: ${{ secrets.INSTABOX_SSH_HOST }}
+          SSH_PORT: ${{ secrets.INSTABOX_SSH_PORT }}
+          SSH_USER: ${{ secrets.INSTABOX_SSH_USER }}
+          APP_DIR: potofolio-kholik-3
+        run: |
+          set -euo pipefail
+
+          SSH_OPTS="-o StrictHostKeyChecking=accept-new -o BatchMode=no -p ${SSH_PORT}"
+
+          tar -czf - \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.next' \
+            --exclude='.env' \
+            . | ssh ${SSH_OPTS} "${SSH_USER}@${SSH_HOST}" "
+              set -euo pipefail
+              mkdir -p ${APP_DIR}
+              tar -xzf - -C ${APP_DIR}
+              cd ${APP_DIR}
+              DOCKER_BUILDKIT=1 docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+              docker image prune -f
+            "
